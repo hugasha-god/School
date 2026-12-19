@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Неудачный день Дани</title>
+<meta name="claude:search" content="Пиксельная RPG про школьный день с семью уроками (биология, английский, физра, химия, география, черчение, алгебра), переменами и десятком мини-игр. Ты играешь за блондина Даню, неудачника, который проспал: надо пройти двор со снежками, собрать вещи, пережить уроки, поговорить с одноклассниками и собрать достижения. Рассчитана на телефон в горизонтальном положении с экранными кнопками.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;position:fixed;background:#12121f;color:#fff;font-family:ui-monospace,Menlo,Consolas,monospace;touch-action:none}
+#app{--R:1.6667;--sh:min(100dvh,calc((100vw - 220px)/var(--R)));--sw:calc(var(--sh)*var(--R));--side:calc((100vw - var(--sw))/2);--b:clamp(30px,calc((var(--side) - 16px)/3),58px);
+ display:grid;grid-template-columns:1fr var(--sw) 1fr;align-items:center;height:100dvh;width:100vw;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#stage{position:relative;width:var(--sw);height:var(--sh);container-type:size;grid-column:2;overflow:hidden;background:#000;border:2px solid #4b4b7a}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#hud{position:absolute;left:0;right:0;top:0;height:7%;display:flex;align-items:center;gap:2.2cqw;padding:0 1.5cqw;background:#0b0b18bb;font-size:clamp(9px,2.3cqw,14px);white-space:nowrap;pointer-events:none}
+#hud b{color:#ffd84d}
+#hud .r{margin-left:auto}
+#dlg{display:none;position:absolute;left:1cqw;right:1cqw;bottom:1cqw;background:#0d0d1ef5;border:3px solid #fff;padding:1.3cqw 2cqw;font-size:clamp(11px,2.8cqw,17px);line-height:1.35}
+#dlg .nm{color:#ffd84d;font-weight:bold;margin-bottom:.4cqw}
+#pt{position:absolute;left:1.6cqw;top:50%;transform:translateY(-50%);width:9cqw;height:10.1cqw;image-rendering:pixelated;border:2px solid #8a8ad0;border-radius:6px;display:none;background:#3a3a70}
+#dlg.hp{padding-left:12.8cqw}
+@keyframes shk{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(3px,-1px)}}
+#cv.shk{animation:shk .28s}
+#title{background:linear-gradient(#0e1438,#25356a)}
+#title>*{position:relative}
+#title::before{content:'';position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 90px 80px,#fff,transparent),radial-gradient(1.5px 1.5px at 160px 20px,#fff,transparent),radial-gradient(1.5px 1.5px at 60px 130px,#fff,transparent);background-size:200px 160px;animation:sn 6s linear infinite;pointer-events:none;opacity:.8}
+@keyframes sn{to{background-position:0 160px}}
+#dlg .nx{text-align:right;color:#9fe7ff;font-size:.8em;margin-top:.4cqw}
+#opts button{display:block;width:100%;margin-top:1cqw;padding:1.1cqw 1.6cqw;background:#2d2d55;color:#fff;border:2px solid #fff;font:inherit;text-align:left}
+#opts button:active{background:#5a5aa8}
+#left{grid-column:1;grid-row:1;display:flex;justify-content:center}
+#right{grid-column:3;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--b)*.4)}
+#pad{display:grid;grid-template-columns:repeat(3,var(--b));grid-template-rows:repeat(3,var(--b));gap:3px}
+#pad button,#act,#hintb,#skipb,#mutb,#menub{background:#2d2d55;color:#fff;border:3px solid #8a8ad0;font:inherit;touch-action:none;padding:0}
+#pad button{font-size:calc(var(--b)*.45);border-radius:10px}
+#act{width:calc(var(--b)*1.9);height:calc(var(--b)*1.9);border-radius:50%;font-size:calc(var(--b)*.8);font-weight:bold;background:#a8323e;border-color:#ff8a94}
+#r2{display:flex;gap:calc(var(--b)*.3)}#skipb{width:calc(var(--b)*1.1);height:calc(var(--b)*1.1);border-radius:50%;font-size:calc(var(--b)*.45);align-items:center;justify-content:center;background:#2d5a3d;color:#fff;border:3px solid #8ad0a0;font-family:inherit;padding:0}#hintb{width:calc(var(--b)*1.1);height:calc(var(--b)*1.1);border-radius:50%;font-size:calc(var(--b)*.5)}
+#pad button:active,#act:active,#hintb:active{filter:brightness(1.5)}
+.ov{position:absolute;inset:0;background:#0d0d1ef7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2cqw 4cqw;font-size:clamp(11px,2.5cqw,16px);line-height:1.45;overflow:hidden}
+.ov h1{color:#ffd84d;font-size:2em;margin:0 0 1cqw}
+.ov button{margin-top:1.6cqw;padding:1.1cqw 4cqw;font:inherit;font-size:1.2em;background:#a8323e;color:#fff;border:3px solid #ff8a94}
+.sm{font-size:.8em;color:#9a9ac8;margin-top:1cqw}
+#ach{color:#9fe7ff;font-size:.85em;margin-top:.8cqw}
+#mutb,#menub{position:absolute;top:5.4cqw;right:1cqw;width:5.2cqw;height:5.2cqw;border-radius:50%;font-size:2.6cqw;opacity:.62;z-index:5;display:flex;align-items:center;justify-content:center}
+#menub{top:11cqw}
+#menu{z-index:9}
+#mst{color:#ffd84d;margin-bottom:.8cqw}
+#mach{display:grid;grid-template-columns:1fr 1fr;gap:.15em 1.2em;font-size:.72em;text-align:left;max-height:30cqw;overflow-y:auto;color:#9fe7ff;padding:0 1cqw}
+#mach .lk{color:#6a6a90}
+#mbtn{display:flex;gap:1.5cqw}
+#mbtn button{margin-top:1.2cqw;padding:.8cqw 2.4cqw;font-size:1em}
+@media (orientation:portrait){
+ #app{--sw:min(100vw,640px);--sh:calc(var(--sw)/var(--R));--b:58px;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-items:start;height:100dvh}
+ #stage{grid-column:1/3;grid-row:1;justify-self:center}
+ #left{grid-column:1;grid-row:2;align-items:center;align-self:center}
+ #right{grid-column:2;grid-row:2;flex-direction:row-reverse;align-self:center}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="hud"><span>✏️<b id="i1">—</b> 📓<b id="i2">—</b> 📘<b id="i3">—</b> 📔<b id="i4">—</b></span><span>Позор <b id="sh">0</b></span><span>🏆<b id="na">0</b> ⭐<b id="ns">0</b></span><span class="r">🕘 <b id="clk">8:55</b></span></div>
+  <div id="dlg"><canvas id="pt" width="16" height="18"></canvas><div class="nm" id="nm"></div><div id="tx"></div><div id="opts"></div><div class="nx" id="hint">▶ нажми</div></div>
+  <div class="ov" id="title">
+   <h1>НЕУДАЧНЫЙ ДЕНЬ ДАНИ</h1>
+   <div>15 декабря, 8:55. Даня проспал.<br>У него нет ни ручки, ни тетради, ни учебника, ни дневника.<br>Впереди семь уроков, переменки и снежки во дворе. Что может пойти не так?</div>
+   <button id="start">НАЧАТЬ</button>
+   <div class="sm" id="best"></div>
+   <div class="sm">Крестовина — ходить. A — говорить, осматривать и играть. ? — подсказка, ⏩ — на урок, ☰ — пауза. Собирай ⭐ наклейки!<br>Играй, повернув телефон горизонтально.</div>
+  </div>
+  <button id="mutb">🔊</button><button id="menub">☰</button>
+  <div class="ov" id="menu" style="display:none"><h1>ПАУЗА</h1><div id="mst"></div><div id="mach"></div><div id="mbtn"><button id="mres">ПРОДОЛЖИТЬ</button><button id="mmus">МУЗЫКА</button><button id="mrst">ЗАНОВО</button></div></div>
+  <div class="ov" id="end" style="display:none"><h1 id="et"></h1><div id="ex"></div><div id="ach"></div><button id="again">ЕЩЁ РАЗ</button></div>
+ </div>
+ <div id="left"><div id="pad">
+  <span></span><button data-d="up">▲</button><span></span>
+  <button data-d="left">◀</button><span></span><button data-d="right">▶</button>
+  <span></span><button data-d="down">▼</button><span></span>
+ </div></div>
+ <div id="right"><button id="act">A</button><div id="r2"><button id="hintb">?</button><button id="skipb" style="display:none">⏩</button></div></div>
+</div>
+<script>
+const T=16,W=44,H=34;let VW=320,VH=192;
+const $=id=>document.getElementById(id);
+const cv=$('cv');let ctx=cv.getContext('2d');
+cv.width=VW;cv.height=VH;ctx.imageSmoothingEnabled=false;
+
+// ================= КАРТА =================
+const M=[];for(let y=0;y<H;y++)M.push(Array(W).fill('.'));
+const set=(x,y,c)=>{if(x>=0&&y>=0&&x<W&&y<H)M[y][x]=c;};
+const fill=(x1,y1,x2,y2,c)=>{for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)set(x,y,c);};
+const row=(y,xs,c)=>xs.forEach(x=>set(x,y,c));
+fill(0,0,43,0,'#');fill(0,9,43,9,'#');fill(0,14,43,14,'#');fill(0,23,43,23,'#');
+fill(0,0,0,23,'#');fill(43,0,43,23,'#');
+fill(12,1,12,8,'#');fill(25,1,25,8,'#');fill(38,1,38,8,'#');
+fill(11,15,11,22,'#');fill(25,15,25,22,'#');fill(35,15,35,22,'#');
+[[6,9],[18,9],[31,9],[40,9],[5,14],[18,14],[30,14],[39,14],[30,23]].forEach(([x,y])=>set(x,y,'o'));
+[3,4,8,9,16,17,21,22,29,30,34,35,40,41].forEach(x=>set(x,0,'w'));
+[3,4,8,9,15,16,20,21,37,38,40,41,27,33].forEach(x=>set(x,23,'w'));
+// двор
+fill(0,33,43,33,'F');fill(0,24,0,33,'F');fill(43,24,43,33,'F');
+fill(29,24,31,32,'p');
+// класс
+row(1,[3,4,5,6,7,8],'K');row(3,[2,3,5,6,8,9],'D');row(5,[2,3,5,6,8,9],'D');set(11,1,'P');set(1,1,'P');set(1,8,'G');
+// библиотека
+row(1,[13,14,15,16,17,18,19,20,21,22,23,24],'B');
+[3,5].forEach(y=>row(y,[14,15,16,17,20,21,22,23],'B'));
+row(7,[14,15,22,23],'D');set(24,8,'P');
+// информатика
+[2,4].forEach(y=>row(y,[27,28,30,31,33,34,36,37],'C'));
+// кладовая
+row(1,[39,40],'X');row(3,[39,42],'X');set(42,6,'X');set(39,7,'X');set(42,8,'P');
+// коридор
+row(10,[14,15,16,17,24,25,26,27],'Q');row(13,[8,9,36,37],'N');set(1,10,'P');set(42,10,'P');set(1,13,'P');set(42,13,'P');
+// столовая
+row(15,[7,8,9,10],'V');[17,19].forEach(y=>row(y,[2,3,4,7,8,9],'T'));
+// спортзал
+set(13,15,'H');set(23,15,'H');row(22,[13,14,15],'N');
+// гардероб
+row(16,[27,28,29,31,32,33],'R');set(27,21,'E');set(33,21,'E');row(21,[28,32],'N');
+// актовый
+[16,18].forEach(y=>row(y,[37,38,40,41],'c'));fill(36,21,42,22,'S');set(36,15,'E');set(42,15,'E');
+// двор: деревья, скамейки, лампы
+[[2,25],[4,29],[3,31],[7,26],[10,30],[12,25],[16,31],[19,26],[22,31],[40,26],[38,31],[41,29],[35,25],[8,32],[25,32],[34,32],[14,25]].forEach(([x,y])=>set(x,y,'L'));
+[[24,24],[36,26],[10,27]].forEach(([x,y])=>set(x,y,'N'));
+set(36,29,'M');set(27,25,'i');set(28,24,'l');set(32,24,'l');set(14,28,'.');
+const SOLID='#wDBTHKCQRENVcSXPLMFilG';
+const hash=(x,y,k=0)=>{let h=(x*374761393+y*668265263+k*69069)|0;h=(h^(h>>13))*1274126177|0;return((h^(h>>16))>>>0)/4294967295;};
+function zone(x,y){
+ if(y>=24)return 'yard';
+ if(y>=10&&y<=13)return 'corr';
+ if(y<=8){if(x<=11)return 'class';if(x<=24)return 'lib';if(x<=37)return 'info';return 'store';}
+ if(y>=15&&y<=22){if(x<=10)return 'canteen';if(x<=24)return 'gym';if(x<=34)return 'hall';return 'aud';}
+ return 'corr';
+}
+
+// ================= ПРЕДРЕНДЕР МИРА =================
+const world=document.createElement('canvas');world.width=W*T;world.height=H*T;
+const wc=world.getContext('2d');wc.imageSmoothingEnabled=false;
+const R=(c,x,y,w,h)=>{wc.fillStyle=c;wc.fillRect(x,y,w,h);};
+function floorTile(x,y){
+ const px=x*T,py=y*T,z=zone(x,y),h=hash(x,y);
+ if(z=='class'){R((x+y)%2?'#c9955a':'#c28d52',px,py,T,T);R('#a87440',px,py+3,T,1);R('#a87440',px,py+8,T,1);R('#a87440',px,py+13,T,1);R('#a87440',px+((y*5)%9)+3,py,1,3);R('#a87440',px+((y*3)%7)+6,py+8,1,5);}
+ else if(z=='lib'){R((x+y)%2?'#3e5f86':'#3a5a80',px,py,T,T);for(let i=0;i<10;i++)R('#4b7098',px+((i*7+x)%15),py+((i*5+y)%15),1,1);}
+ else if(z=='info'){R((x+y)%2?'#5a6a7a':'#556474',px,py,T,T);R('#6a7a8a',px,py,T,1);R('#6a7a8a',px,py,1,T);}
+ else if(z=='store'){R('#807b73',px,py,T,T);for(let i=0;i<6;i++)R('#6e6a63',px+Math.floor(h*13+i*3)%15,py+(i*5)%15,2,1);}
+ else if(z=='corr'){R((x+y)%2?'#b3b3c0':'#a7a7b6',px,py,T,T);R('#c8c8d4',px+1,py+1,6,1);R('#8e8e9e',px,py+15,T,1);R('#8e8e9e',px+15,py,1,T);}
+ else if(z=='canteen'){R((x+y)%2?'#efe2bc':'#e5d6aa',px,py,T,T);R('#cdbd90',px,py+15,T,1);R('#cdbd90',px+15,py,1,T);}
+ else if(z=='gym'){R(y%2?'#c99a5c':'#c19254',px,py,T,T);R('#a87a44',px+((x*5+y)%3)*5,py,1,T);R('#a87a44',px,py+15,T,1);}
+ else if(z=='hall'){R((x+y)%2?'#8a3a3e':'#823438',px,py,T,T);R('#a34a4e',px+2,py+2,2,2);R('#a34a4e',px+10,py+10,2,2);}
+ else if(z=='aud'){R((x+y)%2?'#3a2f58':'#352b50',px,py,T,T);if(h>.8)R('#5a4a88',px+5,py+5,2,2);}
+ else{R('#e8f0f8',px,py,T,T);for(let i=0;i<6;i++){const hx=hash(x,y,i+1),hy=hash(x,y,i+9);R(hx>.5?'#cddbe8':'#ffffff',px+Math.floor(hx*14),py+Math.floor(hy*14),2,1);}}
+}
+function lines(){ // разметка спортзала и дорожка
+ // баскетбольная площадка
+ const c='#f4f0e0';
+ R(c,12*T+4,16*T,1,6*T);R(c,24*T-4,16*T,1,6*T);R(c,12*T+4,16*T,12*T-8,1);R(c,12*T+4,22*T-1,12*T-8,1);
+ R(c,18*T,16*T,1,6*T);
+ wc.strokeStyle=c;wc.beginPath();wc.arc(18*T+8,19*T+8,22,0,7);wc.stroke();
+ // коврик в зале (мат)
+ R('#2a6ab0',17*T,20*T,3*T,2*T);R('#3a82d0',17*T+2,20*T+2,3*T-4,2*T-4);
+}
+function wall(x,y){
+ const px=x*T,py=y*T;
+ R('#3b3b63',px,py,T,T);R('#2c2c4c',px,py+7,T,1);R('#2c2c4c',px,py+15,T,1);R('#2c2c4c',px+(y%2?4:10),py,1,7);R('#2c2c4c',px+(y%2?10:4),py+8,1,7);
+ R('#4a4a7a',px,py,T,2);
+ if(y==9||y==14||y==23||y==0){R('#2a2a40',px,py+11,T,5);}
+}
+function drawTile(x,y){
+ const c=M[y][x],px=x*T,py=y*T;
+ if(c=='#'){wall(x,y);return;}
+ if(c=='w'){wall(x,y);R('#222a44',px+2,py+2,12,11);R('#9ad0f0',px+3,py+3,10,9);R('#d6eeff',px+3,py+3,4,3);R('#222a44',px+7,py+3,1,9);R('#222a44',px+3,py+7,10,1);R('#fff',px+2,py+13,12,2);return;}
+ if(c=='F'){floorTile(x,y);R('#6a4a2a',px,py+5,T,3);R('#6a4a2a',px,py+10,T,2);R('#8a6a3a',px+2,py+2,2,12);R('#8a6a3a',px+11,py+2,2,12);R('#fff',px+2,py+1,2,1);R('#fff',px+11,py+1,2,1);return;}
+ if(c=='o'){R('#6a3f1c',px,py,T,T);R('#8a5a2c',px+2,py+1,12,15);R('#a87a44',px+2,py+1,12,2);R('#ffd84d',px+11,py+8,2,2);return;}
+ if(c=='p'){floorTile(x,y);R('#b7a98f',px,py,T,T);R('#a99b81',px+((x*5)%12),py+((y*7)%12),3,2);R('#cbbf9f',px+2,py+3,3,1);return;}
+ floorTile(x,y);
+ if(c=='D'){R('#00000033',px+1,py+14,14,2);R('#5a3a1a',px+2,py+12,2,3);R('#5a3a1a',px+12,py+12,2,3);R('#8a5a2a',px+1,py+4,14,9);R('#b88650',px+1,py+4,14,2);R('#6a4420',px+1,py+12,14,1);if(hash(x,y)>.6){R('#444',px+4,py+7,2,1);}}
+ if(c=='K'){R('#1f3a2a',px,py+1,T,14);R('#2f5a3f',px+1,py+2,14,11);R('#e8e8e8',px+3,py+5,6,1);R('#e8e8e8',px+3,py+8,9,1);R('#7a5a2a',px,py+13,T,2);}
+ if(c=='B'){R('#4a2f16',px,py,T,T);R('#6a4421',px,py,T,2);R('#00000044',px,py+8,T,1);const cs=['#c83a3a','#3a7ac8','#e8c83a','#3ac87a','#a83ac8','#e8803a'];for(let i=0;i<7;i++){const k=Math.floor(hash(x,i,3)*6);R(cs[k],px+1+i*2,py+2+(i%3),2,5-(i%3));R(cs[(k+2)%6],px+1+i*2,py+9+(i%2),2,5-(i%2));}}
+ if(c=='T'){R('#00000033',px,py+14,T,2);R('#7a5832',px+1,py+11,2,4);R('#7a5832',px+13,py+11,2,4);R('#b98a56',px,py+3,T,9);R('#d8a870',px,py+3,T,2);R('#f0f0f0',px+3,py+6,4,3);R('#d85a3a',px+9,py+6,3,3);}
+ if(c=='V'){R('#7a7a8a',px,py+2,T,13);R('#9a9aaa',px,py+2,T,3);R('#d85a3a',px+2,py+7,4,3);R('#e8c83a',px+8,py+7,4,3);}
+ if(c=='H'){R('#cfcfcf',px+7,py+2,2,13);R('#fff',px+2,py+2,12,6);R('#e86a2a',px+3,py+8,10,2);R('#fff',px+4,py+10,1,4);R('#fff',px+8,py+10,1,4);R('#fff',px+11,py+10,1,4);}
+ if(c=='C'){R('#00000033',px,py+14,T,2);R('#5a5a6a',px+1,py+9,14,5);R('#1a1a2a',px+3,py+1,10,9);R('#4ad0d0',px+4,py+2,8,7);R('#8aeaea',px+4,py+2,3,2);R('#2a2a38',px+6,py+10,4,1);R('#d0d0d8',px+3,py+11,10,2);}
+ if(c=='Q'){R('#3a6a9a',px,py+1,T,14);R('#4a82b8',px+1,py+2,6,12);R('#4a82b8',px+9,py+2,6,12);R('#1f4060',px+7,py+1,2,14);R('#d0d0d8',px+5,py+7,1,3);R('#d0d0d8',px+12,py+7,1,3);R('#1f4060',px+2,py+4,4,1);R('#1f4060',px+10,py+4,4,1);}
+ if(c=='R'){R('#5a3a1a',px,py+2,T,2);R('#00000033',px,py+14,T,2);R(hash(x,y)>.5?'#c83a3a':'#3a7ac8',px+1,py+4,5,10);R('#e8c83a',px+7,py+4,4,9);R('#3ac87a',px+12,py+4,3,10);}
+ if(c=='E'){R('#00000033',px+1,py+14,14,2);R('#5a3a1a',px+7,py+11,2,4);R('#1f7a3a',px+6,py+1,4,3);R('#1f8a42',px+4,py+4,8,4);R('#25a04c',px+2,py+8,12,4);R('#e84a4a',px+5,py+6,1,1);R('#ffd84d',px+9,py+5,1,1);R('#4a9aff',px+6,py+10,1,1);R('#ffd84d',px+7,py+0,2,1);R('#e84a4a',px+11,py+10,1,1);}
+ if(c=='N'){R('#00000033',px,py+14,T,2);R('#5a3a1a',px+1,py+11,2,4);R('#5a3a1a',px+13,py+11,2,4);R('#a07040',px,py+7,T,4);R('#c08a50',px,py+7,T,1);}
+ if(c=='c'){R('#00000033',px+1,py+14,14,2);R('#8a2a2a',px+2,py+4,12,5);R('#a83a3a',px+2,py+4,12,2);R('#6a1a1a',px+3,py+9,10,4);}
+ if(c=='S'){R('#6a4420',px,py,T,T);R('#8a5a2c',px,py,T,3);R('#5a3a1a',px,py+13,T,3);if(y==21){R('#a8323e',px,py-1,T,3);}}
+ if(c=='X'){R('#00000033',px,py+14,T,2);R('#a07040',px+1,py+3,14,12);R('#c08a50',px+1,py+3,14,3);R('#6a4420',px+7,py+3,2,12);}
+ if(c=='P'){R('#00000033',px+2,py+14,12,2);R('#a8603a',px+4,py+10,8,5);R('#2a8a3a',px+3,py+3,10,8);R('#3aa84a',px+5,py+2,5,5);}
+ if(c=='G'){R('#00000033',px+2,py+14,12,2);R('#4a4a5a',px+6,py+12,4,3);R('#2a6ab0',px+3,py+2,10,10);R('#3aa84a',px+5,py+4,4,4);R('#3aa84a',px+9,py+7,3,3);}
+ if(c=='L'){R('#00000033',px,py+13,T,3);R('#5a3a1a',px+7,py+10,3,5);R('#1f6a3a',px+1,py+7,14,6);R('#25863f',px+3,py+3,10,6);R('#2da04a',px+5,py,6,5);R('#f8fcff',px+3,py+7,3,1);R('#f8fcff',px+8,py+4,3,1);R('#f8fcff',px+6,py+0,3,1);R('#f8fcff',px+10,py+9,3,1);}
+ if(c=='M'){R('#00000033',px+1,py+14,14,2);R('#fff',px+3,py+8,10,7);R('#e8f0f8',px+3,py+12,10,3);R('#fff',px+4,py+2,8,7);R('#222',px+6,py+4,1,1);R('#222',px+9,py+4,1,1);R('#e86a2a',px+7,py+6,3,1);R('#222',px+4,py+1,8,2);R('#222',px+6,py-1,4,2);}
+ if(c=='i'){R('#6a4a2a',px+3,py+8,2,7);R('#6a4a2a',px+11,py+8,2,7);R('#d8c8a0',px,py+1,T,8);R('#3a3a5a',px+2,py+3,12,1);R('#3a3a5a',px+2,py+6,8,1);}
+ if(c=='l'){R('#00000033',px+4,py+14,8,2);R('#3a3a4a',px+7,py+4,2,11);R('#ffe68a',px+4,py+1,8,4);R('#fffbd0',px+6,py+2,4,2);}
+}
+function decor(){
+ for(let y=1;y<H;y++)for(let x=1;x<W-1;x++){const c=M[y][x];if('#wFo'.includes(c))continue;const up=M[y-1][x];if(up=='#'||up=='w'){R('rgba(0,0,0,.20)',x*T,y*T,T,3);R('rgba(0,0,0,.10)',x*T,y*T+3,T,2);}const l=M[y][x-1];if(l=='#'||l=='w')R('rgba(0,0,0,.14)',x*T,y*T,2,T);}
+ wc.fillStyle='rgba(255,250,200,.11)';
+ [3,4,8,9,16,17,21,22,29,30,34,35,40,41].forEach(x=>{wc.beginPath();wc.moveTo(x*T+1,T);wc.lineTo(x*T+15,T);wc.lineTo(x*T+15+T*2,T*5);wc.lineTo(x*T+1+T*2,T*5);wc.fill();});
+ const rug=(x1,y1,x2,y2,a,b)=>{R(a,x1*T+2,y1*T+2,(x2-x1+1)*T-4,(y2-y1+1)*T-4);R(b,x1*T+4,y1*T+4,(x2-x1+1)*T-8,(y2-y1+1)*T-8);R(a,x1*T+8,y1*T+8,(x2-x1+1)*T-16,2);};
+ rug(4,7,8,8,'#7a2a3a','#a8424f');rug(16,7,21,8,'#2a4a3a','#3f6a55');rug(29,17,31,22,'#5a1a2a','#7a2a3c');rug(39,15,39,20,'#6a2a2a','#8a3a3a');rug(15,11,28,12,'#4a5a8a','#5f72a8');
+ [[28,24],[32,24]].forEach(([x,y])=>{const g=wc.createRadialGradient(x*T+8,y*T+4,2,x*T+8,y*T+4,44);g.addColorStop(0,'rgba(255,230,150,.35)');g.addColorStop(1,'rgba(255,230,150,0)');wc.fillStyle=g;wc.fillRect(x*T-40,y*T-40,100,100);});
+ [9,14].forEach(y=>{for(let x=2;x<42;x++){if(M[y][x]!=='#')continue;const h=hash(x,y,5);if(h>.8&&M[y][x-1]=='#'&&M[y][x+1]=='#'){const px=x*T,py=y*T;R('#f4f0e0',px+3,py+2,10,9);R(['#e84a4a','#4a9aff','#3ac86a','#ffd84d'][Math.floor(h*40)%4],px+4,py+3,8,4);R('#555',px+4,py+8,8,1);}}});
+ const cx=10*T,cy=9*T;R('#fff',cx+2,cy+2,12,12);R('#222',cx+2,cy+2,12,1);R('#222',cx+2,cy+13,12,1);R('#222',cx+8,cy+4,1,5);R('#222',cx+8,cy+8,4,1);
+}
+
+function decor2(){
+ // коврик у входа
+ for(let x=29;x<=31;x++)if(M[22][x]=='.'){R('#5a3a24',x*T+1,22*T+3,14,10);R('#7a5232',x*T+2,22*T+4,12,8);R('#9a6a3e',x*T+2,22*T+6,12,1);R('#9a6a3e',x*T+2,22*T+9,12,1);}
+ // гирлянда в коридоре
+ for(let x=1;x<43;x++){if(M[10][x]=='#')continue;const sag=Math.round(Math.sin((x%6)/6*Math.PI)*3);R('#2a2a3a',x*T,10*T+sag,T,1);if(x%2==0){R(['#e84a4a','#ffd84d','#4ac8e8','#7ae84a'][(x>>1)%4],x*T+6,10*T+sag+1,3,3);R('rgba(255,255,255,.5)',x*T+6,10*T+sag+1,1,1);}}
+ // бумажные снежинки на окнах
+ [3,4,8,9,16,17,21,22,29,30,34,35,40,41].forEach(x=>{const px=x*T+5,py=3;R('#fff',px+2,py,1,7);R('#fff',px,py+3,5,1);R('#fff',px+1,py+1,1,1);R('#fff',px+3,py+1,1,1);R('#fff',px+1,py+5,1,1);R('#fff',px+3,py+5,1,1);});
+ // сор на полу и мелочи
+ for(let y=1;y<23;y++)for(let x=1;x<43;x++){if(M[y][x]!='.')continue;const h=hash(x,y,9);if(h>.972){R('#f4f0e0',x*T+4+Math.floor(h*50)%6,y*T+4+Math.floor(h*90)%7,3,2);R('#c8c0a8',x*T+5+Math.floor(h*50)%6,y*T+6+Math.floor(h*90)%7,3,1);}
+  else if(h<.012){R('#e84a4a',x*T+5,y*T+9,4,1);R('#f4d8a0',x*T+9,y*T+9,1,1);}}
+ // сосульки под крышей
+ for(let x=1;x<43;x++){if(M[23][x]!='#'&&M[23][x]!='w')continue;const h=hash(x,23,3);if(h>.45){const n=2+Math.floor(h*4);R('#dff0ff',x*T+3,24*T,3,2);R('#bfe0ff',x*T+4,24*T+2,1,n);R('#fff',x*T+3,24*T,1,1);if(h>.8){R('#dff0ff',x*T+10,24*T,2,2);R('#bfe0ff',x*T+10,24*T+2,1,n-1);}}}
+ // сугробы у забора
+ for(let x=1;x<43;x++){const h=hash(x,32,7);if(h>.35){const r=2+Math.floor(h*4);R('#e8f0fa',x*T+2,33*T-r,12,r);R('#fff',x*T+4,33*T-r,6,1);R('#c8d8ee',x*T+2,33*T-1,12,1);}}
+ for(let y=24;y<33;y++){const h=hash(1,y,7),g=hash(42,y,7);if(h>.5){R('#e8f0fa',T,y*T+4,6,8);R('#fff',T+1,y*T+4,4,1);}if(g>.5){R('#e8f0fa',42*T+8,y*T+4,6,8);R('#fff',42*T+9,y*T+4,4,1);}}
+ // тёплые и холодные пятна света по комнатам
+ [[6,5,'255,214,150',.17],[18,5,'255,190,110',.15],[31,5,'120,190,255',.16],[17,19,'255,244,200',.14],[5,18,'255,210,150',.15],[30,19,'255,200,140',.14],[39,19,'255,120,150',.12],[21,11,'255,240,200',.1],[10,11,'255,240,200',.08],[33,11,'255,240,200',.08]].forEach(([cx,cy,c,a])=>{const g=wc.createRadialGradient(cx*T+8,cy*T+8,4,cx*T+8,cy*T+8,78);g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');wc.fillStyle=g;wc.fillRect(cx*T-80,cy*T-80,176,176);});
+}
+function buildWorld(){
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)drawTile(x,y);
+ lines();decor();
+ // двери-подписи и указатели
+ wc.font='7px monospace';wc.fillStyle='#fff';
+ const lab=(t,x,y)=>{wc.fillStyle='#000a';wc.fillRect(x-1,y-7,t.length*4.4+3,9);wc.fillStyle='#ffe68a';wc.fillText(t,x,y);};
+ lab('8Б КЛАСС',7*T+2,9*T+11);lab('БИБЛИОТЕКА',19*T+2,9*T+11);lab('ИНФОРМАТИКА',32*T+2,9*T+11);lab('КЛАДОВКА',33*T-30,9*T+11);
+ lab('СТОЛОВАЯ',6*T+2,14*T+11);lab('СПОРТЗАЛ',19*T+2,14*T+11);lab('ГАРДЕРОБ',31*T+2,14*T+11);lab('АКТОВЫЙ ЗАЛ',40*T-30,14*T+11);
+ lab('ВЫХОД',31*T,23*T+11);
+ // доска объявлений на стене
+ const bx=21*T;R('#6a4a2a',bx,9*T+1,T,13);R('#c8a070',bx+1,9*T+2,14,11);R('#fff',bx+3,9*T+3,5,4);R('#ffd84d',bx+9,9*T+4,4,4);R('#e84a4a',bx+4,9*T+8,3,3);
+ // школьная вывеска
+ wc.font='8px monospace';wc.fillStyle='#3a3a5a';wc.fillText('ШКОЛА',27*T+1,25*T+9);
+ // ёлочные гирлянды на входе
+ for(let x=26;x<=34;x++){R(x%2?'#e84a4a':'#ffd84d',x*T+6,23*T+14,2,2);}
+ decor2();
+}
+buildWorld();
+
+// ================= ОБЪЕКТЫ ТЕКСТЫ =================
+const FURN={
+ D:['Парта. Кто-то нарисовал на ней человечка с грустным лицом. Очень похож на меня.','Парта. Внутри лежит чужая жвачка. Нет, я не буду проверять.','На парте написано «Вчера было весело». Что было вчера?..'],
+ K:['На доске: «Д/з: параграф 23. Сегодня 7 уроков. Держитесь, ребята».'],
+ B:['Полка с книгами. Одна называется «Как стать успешным». Беру в руки и тут же роняю.','Энциклопедия. Тяжёлая. Как моя судьба.'],
+ T:['Липкий стол. К нему прилип чей-то пирожок.','Стол. Кто-то выцарапал «Тут был Вадим».'],
+ V:['Раздача. Пахнет котлетами. Желудок Дани громко комментирует.'],
+ H:['Баскетбольное кольцо. Я попал бы в него... если бы сегодня был мой день.'],
+ C:['Компьютер. Пароль «12345» не подходит. «qwerty» тоже. Видимо, пароль «пароль».','Компьютер завис на заставке с летающими тостерами.','Экран мигает: «Обновление 1 из 4096». Не сейчас.'],
+ Q:['Шкафчик закрыт. Кодовый замок. Код: «0000»? Не подошёл. «1111»? Тоже нет.','Из шкафчика пахнет бананом, забытым с октября.'],
+ R:['Вешалка с куртками. Моя куртка где-то здесь. Или я её тоже забыл.','На вешалке висит шапка с ушами. Я её не трогаю.'],
+ E:['Новогодняя ёлка. Мигает гирляндой. Мигаю глазами в ответ: я ещё не проснулся.','Ёлка. Под ней лежит носок. Один.'],
+ N:['Скамейка. Хочется сесть, но времени нет. Хотя... оно всё равно уже ушло.'],
+ c:['Стул в актовом зале. Скрипит, как моя мотивация.'],
+ S:['Сцена. Здесь будет новогодний концерт. Может, и я там... нет. Лучше не надо.'],
+ X:['Коробки. В одной лежат старые ёлочные шары. В другой — ещё шары. Ёлочные.'],
+ P:['Цветок. Кажется, живой. Поливать его никто не собирается.'],
+ G:['Глобус. Я крутанул его и ткнул пальцем: «Тут я не бывал». Это океан.'],
+ L:['Ёлка во дворе, вся в снегу. Хочется отряхнуть, но я опаздываю.','Дерево. На нём кто-то повесил шарфик. Холодно ему.'],
+ M:['Снеговик. Кто-то воткнул ему вместо носа морковку. Ему идёт.'],
+ i:['Вывеска «Школа №... » Остальное засыпало снегом. Правильно, мне сюда.'],
+ l:['Фонарь. Горит днём. Электричество у нас никто не экономит.'],
+ F:['Забор. За ним — свобода. Но в школу всё равно надо.'],
+ w:['Окно. За ним идёт снег. Красиво, но мне некогда.'],
+ '#':['Стена. Холодная и надёжная. В отличие от меня.']
+};
+const fc={};
+function furnText(ch){const a=FURN[ch];if(!a)return null;fc[ch]=(fc[ch]||0);return a[fc[ch]++%a.length];}
+
+// ================= ЛЮДИ =================
+const N=[
+ {id:'anyaV',n:'Аня В.',x:10,y:4,hair:'#6b3b1e',shirt:'#f2f2f2',long:1,gl:1},
+ {id:'artemM',n:'Артём М.',x:22,y:28,hair:'#3a2a1a',shirt:'#6b6b6b',thrower:1},
+ {id:'zhenya',n:'Женя',x:25,y:26,hair:'#222',shirt:'#3a7a3a',thrower:1},
+ {id:'vadim',n:'Вадим',x:27,y:29,hair:'#8a5a2a',shirt:'#7a3a3a',thrower:1},
+ {id:'milena',n:'Милена',x:4,y:11,hair:'#d8b04a',shirt:'#e87ab0',long:1},
+ {id:'anyaI',n:'Аня И.',x:5,y:11,hair:'#222',shirt:'#8a5ac8',long:1},
+ {id:'vika',n:'Вика',x:34,y:28,hair:'#c85a2a',shirt:'#2ab0a0',long:1},
+ {id:'slava',n:'Слава',x:33,y:7,hair:'#111',shirt:'#222',odd:1},
+ {id:'dima',n:'Дима',x:34,y:7,hair:'#4a4a8a',shirt:'#444',odd:1},
+ {id:'veraE',n:'Вера Э.',x:18,y:4,hair:'#5a3a1a',shirt:'#f0d8a0',long:1,gl:1},
+ {id:'veraG',n:'Вера Г.',x:19,y:4,hair:'#222',shirt:'#a0d0f0',long:1,gl:1},
+ {id:'stesha',n:'Стеша',x:2,y:18,hair:'#7a4a2a',shirt:'#e85a5a',long:1,ph:1},
+ {id:'vasilisa',n:'Василиса',x:3,y:18,hair:'#d8a050',shirt:'#5ac85a',long:1,ph:1},
+ {id:'arina',n:'Арина',x:2,y:20,hair:'#222',shirt:'#5a8ae8',long:1,ph:1},
+ {id:'lera',n:'Лера',x:3,y:20,hair:'#a03a3a',shirt:'#e8c85a',long:1,ph:1},
+ {id:'dasha',n:'Даша',x:6,y:18,hair:'#8a5a2a',shirt:'#c85a8a',long:1},
+ {id:'tasya',n:'Тася',x:7,y:20,hair:'#222',shirt:'#5aa0a0',long:1},
+ {id:'kirill',n:'Кирилл',x:8,y:20,hair:'#6a4a2a',shirt:'#7a7aaa'},
+ {id:'vlad',n:'Влад',x:16,y:19,hair:'#2a1a0a',shirt:'#d83a3a'},
+ {id:'andrey',n:'Андрей',x:22,y:20,hair:'#f6eab0',shirt:'#5a7ac8'},
+ {id:'artemI',n:'Артём И.',x:21,y:17,hair:'#111',shirt:'#161616',cool:1},
+ {id:'misha',n:'Миша',x:22,y:17,hair:'#222',shirt:'#1a2a4a',cool:1},
+ {id:'gosha',n:'Гоша',x:21,y:21,hair:'#4a3a2a',shirt:'#6a6a6a'},
+ {id:'cat',n:'Барсик',x:20,y:12,hair:'#e8883a',shirt:'#e8883a',cat:1}
+];
+N.forEach(o=>{o.hx=o.x;o.hy=o.y;o.dir='down';o.vx=o.x;o.vy=o.y;o.p0=Math.random()*9;o.wt=2+Math.random()*3;});
+const byId={};N.forEach(o=>byId[o.id]=o);['milena','anyaI','dasha','tasya','kirill','andrey','gosha','artemM','zhenya','vadim','cat'].forEach(id=>byId[id].wander=1);
+const P={x:30,y:31,dir:'up'};
+const PUD=[{x:8,y:11,done:0,who:['Аня И.','Мы всё видели, Даня.']},{x:20,y:12,done:0,who:['Слава','...красиво упал.']},{x:33,y:11,done:0,who:['Милена','Это уже второй раз за день?']}];
+const OBJ=[
+ {x:21,y:9,fn:()=>{ach('reader');dialog([['Даня','Расписание на сегодня: 1 Биология, 2 Английский, 3 Физра, 4 Химия, 5 География, 6 Черчение, 7 Алгебра.'],['Даня','Семь уроков. Алгебра последней. Наталья Александровна строгий, но крутой... и любит надо мной шутить.']]);}},
+ {x:14,y:28,id:'glove',fn:()=>{if(G.glove)return dialog([['Даня','Тут больше ничего нет, кроме снега.']]);G.glove=1;ach('glove');beep(900,.1);dialog([['Даня','В снегу чья-то чёрная перчатка. Кажется, у Миши были такие же. Надо вернуть.']]);}},
+ {x:41,y:1,id:'alarm',fn:()=>{if(G.alarm)return dialog([['Даня','Пустая полка.']]);G.alarm=1;ach('alarm');beep(1000,.1);dialog([['Даня','МОЙ БУДИЛЬНИК?! Как он тут оказался?!'],['Даня','Он стоял на беззвучном и показывал 6:30. Ладно, теперь я знаю, кого винить. Сам виноват.']]);}}
+];
+
+// ================= СОСТОЯНИЕ =================
+const G={};let rx=30,ry=31,mv=false,pend=false,steps=0;
+const SUBJ=['Биология','Английский','Физра','Химия','География','Черчение','Алгебра'];
+const LT=['9:00','9:55','10:50','11:45','12:40','13:35','14:30'];
+const ACH={
+ reader:'Внимательный: прочитал расписание',vika:'Друг Вики: проводил её в столовую',alarm:'Нашёл будильник в кладовке',glove:'Нашёл перчатку Миши',
+ mishaGlove:'Вернул перчатку Мише',snow:'Снайперская мишень: 3 снежка в Даню',perfect:'Идеальный день: 0 позора',chatty:'Душа школы: поговорил со всеми',
+ slip:'Скользкий тип: упал во все лужи',late:'Опоздал на звонок',brave:'Смелый: попросил Влада вежливо',
+ bio:'Любимчик биологички: 15+ листьев',race:'Быстрый как ветер: обогнал Влада',chem:'Чистый халат: химия без взрыва',awake:'Не заснул на географии',
+ alg5:'Пятёрка по алгебре',buns:'Булочный король',hoop:'Снайпер-баскетболист',jacket:'Нашёл свою куртку',snake:'Король змейки',snowman:'Снежный снайпер',dance:'Танцор: станцевал для девочек',bet:'Выиграл спор у Арины',honest:'Честный: отказался от шпаргалки',cheat:'Пойман со шпаргалкой',arm:'Сильнее Гоши: победил в армрестлинге',rps:'Победил Мишу в камень-ножницы-бумагу',guess:'Угадал число Андрея',fight:'Мальчишки победили в снежках',home:'Домой всей компанией'};
+ACH.pen='Бомбардир: 3 гола Артёму И.';ACH.sumo='Борец сумо: вытолкнул Мишу';ACH.selfie='Фотограф: селфи со Стешей';ACH.facts='Знаток: правда или ложь у Леры';ACH.ttt='Стратег: победил Арину в крестики-нолики';ACH.rhythm='Ритм-мастер: булочки Василисы';ACH.girlg='Любимчик девчонок: выиграл у всех четырёх';ACH.chat='Переписчик: ответил в чате 4 раза';ACH.cat='Друг Барсика: погладил школьного кота';ACH.stickers='Коллекционер: все 10 наклеек';ACH.events='Душа перемен: 6 событий';ACH.girls='Свой в девчачьем чате: 4 чата с Лерой';ACH.top='ТОП: 5 звёзд за день';
+let toast=null;const unlocked=new Set();
+function ach(id){if(unlocked.has(id))return;unlocked.add(id);toast={t:'🏆 '+ACH[id],until:performance.now()+3200};$('na').textContent=unlocked.size;sfx('ach');}
+let fp=[],girls=0,fadeA=1,snowballs=[],invul=0,hits=0,war=true,warT=0,trail=[],MG=null;
+function reset(){
+ Object.assign(G,{mode:'intro',L:0,brk:0,bs:0,pen:0,nb:0,book:0,diary:0,shame:0,bell:0,allies:new Set(),vika:0,vikaFollow:0,c:{},talked:new Set(),glove:0,alarm:0,mishaGlove:0,scores:[],bg:{},vladHas:0,chatDone:{},chat2:{},nchat:0,gg:{},ggw:new Set(),stk:new Set(),evt:{},nevt:0,catPet:0});
+ P.x=30;P.y=31;P.dir='up';rx=30;ry=31;mv=false;pend=false;steps=0;snowballs=[];invul=0;hits=0;war=true;warT=0;trail=[];MG=null;
+ PUD.forEach(p=>p.done=0);unlocked.clear();toast=null;$('na').textContent=0;$('ns').textContent=0;
+ N.forEach(o=>{o.x=o.hx;o.y=o.hy;o.vx=o.x;o.vy=o.y;o.dir='down';});fp=[];girls=0;
+ byId.vika.x=byId.vika.hx=34;byId.vika.y=byId.vika.hy=28;
+ $('skipb').style.display='none';hud();
+}
+const have=()=>G.pen+G.nb+G.book+G.diary;
+function hud(){
+ $('i1').textContent=G.pen?'✔':'—';$('i2').textContent=G.nb?'✔':'—';$('i3').textContent=G.book?'✔':'—';$('i4').textContent=G.diary?'✔':'—';
+ $('sh').textContent=G.shame;
+ let r;
+ if(G.mode=='lesson')r=(G.L+1)+'/7 '+SUBJ[G.L];
+ else if(G.mode=='break')r='Перемена '+G.brk+' · '+Math.max(1,Math.ceil(G.bs/10))+' мин';
+ else if(G.mode=='intro')r='8:'+(55+Math.min(4,Math.floor(steps/64)));
+ else if(G.mode=='after')r='После школы';else r='Конец дня';
+ $('clk').textContent=r;
+}
+function got(k,msg){G[k]=1;hud();beep(880,.12);beep(1180,.12,.1);return [['Даня',msg]];}
+function shame(n){G.shame=Math.max(0,G.shame+(n===undefined?1:n));hud();if((n===undefined?1:n)>0){sfx('bonk');try{const c=$('cv');c.classList.remove('shk');void c.offsetWidth;c.classList.add('shk');}catch(e){}try{navigator.vibrate&&navigator.vibrate(70);}catch(e){}}}
+function cyc(o,arr){G.c[o.id]=G.c[o.id]||0;const t=arr[G.c[o.id]%arr.length];G.c[o.id]++;return [[o.n,t]];}
+const ask=(n,t,opts)=>({n,t,opts});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const grade=r=>r<.3?2:r<.5?3:r<.8?4:5;
+
+// ---- звук ----
+let MUTE=false;try{MUTE=localStorage.getItem('danya_mute')=='1';}catch(e){}
+let AC=null;
+function tone(f,d,delay,ty,v,sl){if(MUTE)return;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'square';const t=AC.currentTime+(delay||0);o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);g.gain.setValueAtTime(v||.035,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+function beep(f,d,delay){tone(f,d,delay,'square',.035);}
+const SFX={ach:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.14,i*.07,'square',.04)),stk:()=>{tone(1200,.08,0,'triangle',.05);tone(1800,.14,.07,'triangle',.05);},bonk:()=>{tone(420,.35,0,'sawtooth',.05,90);tone(300,.3,.18,'square',.03,70);},win:()=>[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.12,i*.09,'square',.04)),mg:()=>[392,523,659].forEach((f,i)=>tone(f,.09,i*.07,'triangle',.05))};
+const sfx=k=>{SFX[k]&&SFX[k]();};
+
+// ---- диалоги ----
+let dlg=null;
+const nm=$('nm'),tx=$('tx'),opts=$('opts'),hintEl=$('hint'),dbox=$('dlg');
+
+const ptc=$('pt'),pctx=ptc.getContext('2d');
+function setPortrait(name){let o=name=='Даня'?DANYA:(N.find(q=>q.n==name)||TCH.find(q=>q.n==name));
+ if(!o){ptc.style.display='none';dbox.classList.remove('hp');return;}
+ ptc.style.display='block';dbox.classList.add('hp');
+ pctx.clearRect(0,0,16,18);const sv=ctx;ctx=pctx;try{rect('#3a3a70',0,0,16,18);rect('#4a4a90',0,0,16,5);if(o.cat)drawCat(-1,3,o,0,0);else person(0,7,o,'down',0,0);}catch(e){}ctx=sv;}
+let twT=null,twFull='',twI=0,twV=300;
+function twStop(){if(twT){clearInterval(twT);twT=null;}tx.textContent=twFull;}
+function typeIn(text,name){twStop();twFull=text;twI=0;tx.textContent='';let h=0;for(const ch of String(name))h+=ch.charCodeAt(0);twV=200+(h%14)*24;if(!text)return;
+ twT=setInterval(()=>{twI+=2;tx.textContent=twFull.slice(0,twI);if(twI%6==0)tone(twV,.04,0,'square',.018);if(twI>=twFull.length)twStop();},26);}
+function dialog(lines,done){dlg={lines,i:0,done};dbox.style.display='block';show();}
+function show(){const l=dlg.lines[dlg.i];nm.textContent=l.n||l[0];setPortrait(l.n||l[0]);typeIn(l.t||l[1],l.n||l[0]);opts.innerHTML='';
+ if(l.opts){hintEl.style.display='none';l.opts.forEach(([lab,fn])=>{const b=document.createElement('button');b.textContent=lab;b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();closeD();beep(520,.06);fn();});opts.appendChild(b);});}
+ else hintEl.style.display='block';}
+function closeD(){twStop();dlg=null;dbox.style.display='none';}
+function advance(){if(!dlg)return;if(twT){twStop();return;}const l=dlg.lines[dlg.i];if(l.opts)return;beep(440,.04);dlg.i++;if(dlg.i>=dlg.lines.length){const d=dlg.done;closeD();d&&d();}else show();}
+dbox.addEventListener('pointerdown',e=>{e.preventDefault();advance();});
+
+// ================= МИНИ-ИГРЫ =================
+function txt(s,x,y,c,sz,al){ctx.font=(sz||9)+'px monospace';ctx.textAlign=al||'center';ctx.fillStyle=c||'#fff';ctx.fillText(s,x,y);}
+function startMG(def,done){sfx('mg');MG=def;MG.done=done;MG.init();}
+function finishMG(s){const d=MG.done;MG=null;d(s);}
+function spr(x,y,o,dir,fr){person(x-8,y-16,o,dir||'up',fr||0);}
+const DANYA={shirt:'#2a6adc',hair:'#f3d36a',hood:1,scarf:1};
+
+function Catch(o){return{
+ init(){this.x=160;this.items=[];this.t=o.time;this.sc=0;this.lives=3;this.sp=0;this.ft=0;},
+ update(dt){this.t-=dt;this.sp+=dt;this.ft+=dt;
+  if(held=='left')this.x-=190*dt;if(held=='right')this.x+=190*dt;this.x=clamp(this.x,18,302);
+  if(this.sp>.45){this.sp=0;this.items.push({x:16+Math.random()*288,y:14,bad:Math.random()<o.badP,vy:70+Math.random()*50+(o.time-this.t)*3,k:Math.random()});}
+  this.items.forEach(i=>i.y+=i.vy*dt);
+  this.items=this.items.filter(i=>{if(i.y>158&&i.y<178&&Math.abs(i.x-this.x)<20){if(i.bad){this.sc=Math.max(0,this.sc-1);this.lives--;beep(150,.15);}else{this.sc++;beep(800,.05);}return false;}return i.y<192;});
+  if(this.t<=0||this.lives<=0)finishMG(this.sc);},
+ draw(){
+  rect(o.bg,0,0,320,192);rect(o.bg2,0,150,320,42);
+  this.items.forEach(i=>{const x=i.x,y=i.y;
+   if(o.theme=='leaf'){if(i.bad){rect('#111',x-4,y-3,8,6);rect('#111',x-6,y-1,2,1);rect('#111',x+4,y-1,2,1);rect('#a00',x-1,y-3,2,2);}else{rect(i.k>.5?'#3aa84a':'#e8a83a',x-4,y-1,8,3);rect(i.k>.5?'#2a8a3a':'#c8782a',x-2,y-4,4,9);}}
+   else{if(i.bad){rect('#3a8a3a',x-5,y-5,10,10);rect('#5ac85a',x-3,y-3,6,4);}else{rect('#c88a48',x-6,y-3,12,7);rect('#e8b070',x-5,y-4,10,3);rect('#fff8',x-3,y-3,4,1);}}
+  });
+  spr(this.x,184,DANYA,'down',Math.floor(this.ft*6)%3);rect('#8a5a2a',this.x-16,160,32,6);rect('#b88650',this.x-16,160,32,2);
+  txt(o.title,160,26,'#223',10);txt('Время '+Math.ceil(this.t)+'   Очки '+this.sc+'   Жизни '+'♥'.repeat(Math.max(0,this.lives)),160,38,'#223',9);
+  txt('◀ ▶ — двигайся',160,188,'#223',8);}};}
+
+function Memory(){const W=[['cat','кот'],['dog','пёс'],['book','книга'],['snow','снег'],['school','школа'],['friend','друг']];return{
+ init(){const c=[];W.forEach((w,i)=>{c.push({k:i,t:w[0]});c.push({k:i,t:w[1]});});for(let i=c.length-1;i>0;i--){const j=rnd(0,i);[c[i],c[j]]=[c[j],c[i]];}this.c=c;this.cur=0;this.open=[];this.wait=0;this.moves=22;this.pairs=0;c.forEach(x=>{x.up=0;x.done=0;});},
+ update(dt){if(this.wait>0){this.wait-=dt;if(this.wait<=0){this.open.forEach(i=>this.c[i].up=0);this.open=[];if(this.moves<=0)finishMG(this.pairs);}}},
+ dir(d){const x=this.cur%4,y=Math.floor(this.cur/4);if(d=='left'&&x>0)this.cur--;if(d=='right'&&x<3)this.cur++;if(d=='up'&&y>0)this.cur-=4;if(d=='down'&&y<2)this.cur+=4;},
+ act(){if(this.wait>0)return;const c=this.c[this.cur];if(c.up||c.done)return;c.up=1;this.open.push(this.cur);beep(600,.05);
+  if(this.open.length==2){const[a,b]=this.open.map(i=>this.c[i]);this.moves--;if(a.k==b.k){a.done=b.done=1;this.pairs++;this.open=[];beep(1000,.1);if(this.pairs==6)finishMG(6);else if(this.moves<=0)finishMG(this.pairs);}else{this.wait=.8;beep(200,.1);}}},
+ draw(){rect('#2a4a7a',0,0,320,192);txt('Найди пары: слово и перевод',160,26,'#fff',10);txt('Ходы: '+this.moves+'   Пары: '+this.pairs+'/6',160,38,'#ffd84d',9);
+  this.c.forEach((c,i)=>{const x=40+(i%4)*60,y=48+Math.floor(i/4)*44;rect(this.cur==i?'#ffd84d':'#111',x-2,y-2,54,40);rect(c.done?'#3a8a3a':c.up?'#f8f0d8':'#a8323e',x,y,50,36);
+   if(c.up||c.done)txt(c.t,x+25,y+22,'#222',10);else txt('?',x+25,y+23,'#fff',14);});
+  txt('Стрелки — выбрать, A — открыть',160,186,'#cde',8);}};}
+
+function Race(){return{
+ init(){this.t=-3;this.p=[0,0,0];this.v=[0,0,0];this.fin=[0,0,0];this.place=0;this.end=0;this.fr=0;},
+ update(dt){this.t+=dt;this.fr+=dt;if(this.t<0)return;
+  this.v[0]=Math.max(0,this.v[0]-this.v[0]*1.8*dt);
+  [1,2].forEach(i=>{this.v[i]=(i==1?86:80)+Math.sin(this.t*2+i)*14;});
+  for(let i=0;i<3;i++){if(!this.fin[i]){this.p[i]+=this.v[i]*dt;if(this.p[i]>=500){this.fin[i]=++this.place;if(i==0){this.end=1.2;}}}}
+  if(!this.fin[0]&&this.fin[1]&&this.fin[2]){this.wt=(this.wt||0)+dt;if(this.wt>2.5){this.fin[0]=3;this.end=.05;}}
+  if(this.end>0){this.end-=dt;if(this.end<=0)finishMG(this.fin[0]);}},
+ act(){if(this.t>=0&&!this.fin[0])this.v[0]+=30;},
+ draw(){rect('#7a9ac8',0,0,320,60);rect('#c88a58',0,60,320,132);
+  for(let i=0;i<4;i++)rect('#fff',0,70+i*34,320,1);rect('#fff',296,60,3,132);rect('#111',296,60,1,132);
+  const o=[DANYA,{shirt:'#d83a3a',hair:'#2a1a0a'},{shirt:'#161616',hair:'#111',cool:1}],nm=['Даня','Влад','Артём И.'],ly=[88,122,156];
+  [1,0,2].forEach(i=>{const x=24+this.p[i]/500*260;spr(x,ly[i==0?1:i==1?0:2]+14,o[i],'right',(this.t>=0&&!this.fin[i])?(Math.floor(this.fr*10)%2?1:2):0);txt(nm[i],x,ly[i==0?1:i==1?0:2]-14,'#fff',7);});
+  txt('Забег на 100 м! Жми A как можно быстрее',160,22,'#fff',10);
+  if(this.t<0)txt(String(Math.ceil(-this.t)),160,50,'#ffd84d',20);else if(this.t<.7)txt('СТАРТ!',160,50,'#ffd84d',16);
+  if(this.fin[0])txt(this.fin[0]+' место!',160,180,'#ffd84d',14);}};}
+
+function Simon(o){o=o||{};const COL=['#e84a4a','#4a9aff','#3ac86a','#ffd84d'],DIRS=['up','right','down','left'],POS=[[160,62],[232,104],[160,146],[88,104]];return{
+ init(){this.round=0;this.R=o.rounds||4;this.startRound();},
+ startRound(){const n=2+this.round;this.seq=Array.from({length:n},()=>rnd(0,3));this.ph='show';this.si=0;this.tm=.6;this.lit=-1;this.in=0;this.msg='';},
+ update(dt){this.tm-=dt;if(this.ph=='input'){this.it=(this.it||0)+dt;if(this.it>12){this.ph='fail';this.tm=1.2;this.msg='Время вышло!';}}else this.it=0;if(this.tm>0)return;
+  if(this.ph=='show'){if(this.lit>=0){this.lit=-1;this.tm=.25;}else if(this.si<this.seq.length){this.lit=this.seq[this.si++];this.tm=.55;beep(300+this.lit*150,.2);}else{this.ph='input';this.lit=-1;}}
+  else if(this.ph=='next'){this.round++;if(this.round>=this.R)finishMG(this.R);else this.startRound();}
+  else if(this.ph=='fail'){finishMG(this.round);}
+  else this.lit=-1;},
+ dir(d){if(this.ph!='input')return;const k=DIRS.indexOf(d);this.lit=k;this.tm=.25;beep(300+k*150,.2);
+  if(k==this.seq[this.in]){this.in++;if(this.in>=this.seq.length){this.ph='next';this.tm=.8;this.msg='Верно!';}}else{this.ph='fail';this.tm=1.2;this.msg=o.dance?'Сбился с ритма!':'БАХ! Не тот реактив!';beep(120,.5);}},
+ draw(){rect(o.dance?'#3a2a5a':'#2a3a4a',0,0,320,192);txt(o.title||'Смешай реактивы в том же порядке',160,22,'#fff',10);txt('Раунд '+(this.round+1)+'/'+this.R+'   '+(this.ph=='show'?'Запоминай...':this.ph=='input'?'Повторяй стрелками!':this.msg),160,36,'#ffd84d',9);
+  POS.forEach((p,i)=>{const on=this.lit==i;if(o.dance){rect(on?COL[i]:COL[i]+'55',p[0]-20,p[1]-20,40,40);txt(['▲','▶','▼','◀'][i],p[0],p[1]+9,on?'#fff':'#222',26);return;}rect('#111',p[0]-17,p[1]-27,34,44,'#111');rect('#aac',p[0]-4,p[1]-27,8,12);rect(on?COL[i]:COL[i]+'66',p[0]-14,p[1]-14,28,28);if(on)rect('#fff8',p[0]-14,p[1]-14,28,6);});
+  if(this.ph=='fail'){rect('#ffffffcc',0,0,320,192);txt(o.dance?'ОЙ!':'ПШШШ!!!',160,100,'#a00',20);}}};}
+
+function Stay(){return{
+ init(){this.bar=60;this.t=22;this.falls=0;this.f=0;this.msg='';this.mt=0;},
+ update(dt){this.t-=dt;this.f+=dt;this.bar-=(16+(22-this.t)*.7)*dt;this.mt-=dt;
+  if(this.bar<=0){this.falls++;this.bar=45;this.msg='Захрапел! Учительница смотрит...';this.mt=1.5;beep(120,.3);if(this.falls>=3)finishMG(0);}
+  if(this.t<=0)finishMG(3-this.falls);},
+ act(){this.bar=Math.min(100,this.bar+8);beep(500,.02);},
+ draw(){rect('#6a6a52',0,0,320,192);rect('#4a4a38',0,120,320,72);
+  txt('Не засни на географии!',160,22,'#fff',11);txt('Жми A, чтобы держать глаза открытыми',160,36,'#ffd84d',9);
+  const open=clamp(this.bar/100,0,1);
+  [100,220].forEach(x=>{rect('#fff',x-26,60,52,44);rect('#4a7ac8',x-9,72+(1-open)*14,18,18);rect('#111',x-4,78+(1-open)*14,8,8);rect('#f1c9a0',x-27,56,54,Math.max(2,(1-open)*46));rect('#222',x-27,56+Math.max(2,(1-open)*46),54,2);});
+  rect('#f3d36a',66,44,188,14);
+  rect('#222',60,150,200,14);rect(this.bar>40?'#3ac86a':this.bar>20?'#e8c83a':'#e84a4a',62,152,196*clamp(this.bar/100,0,1),10);
+  txt('Бодрость',160,176,'#fff',8);txt('Осталось '+Math.ceil(this.t)+' c   Провалов '+this.falls+'/3',160,188,'#fff',8);
+  if(this.mt>0)txt(this.msg,160,116,'#ff8a8a',10);
+  txt('...среднегодовое количество осадков в тундре...',160,134+Math.sin(this.f*2)*2,'#cfc',8);}};}
+
+function Timing(o){return{
+ init(){this.self=this;this.r=0;this.hit=0;this.x=0;this.d=1;this.zx=0;this.w=0;this.msg='';this.mt=0;this.newR();this.ball=null;},
+ newR(){this.w=44-this.r*4;this.zx=40+Math.random()*(240-this.w);this.x=0;this.d=1;},
+ update(dt){this.mt-=dt;if(this.mt>0)return;this.msg='';this.x+=this.d*(o.speed+this.r*25)*dt;if(this.x>240){this.x=240;this.d=-1;}if(this.x<0){this.x=0;this.d=1;}
+  if(this.ball&&this.ball.t>0){this.ball.t-=dt;}},
+ act(){if(this.mt>0||this.r>=o.rounds)return;const ok=this.x>=this.zx&&this.x<=this.zx+this.w;this.r++;if(ok){this.hit++;this.msg=o.ok;beep(1000,.12);}else{this.msg=o.bad;beep(160,.2);}this.mt=.9;
+  if(this.r>=o.rounds){setTimeout(()=>{if(MG&&MG===this.self)finishMG(this.hit);},700);}else this.newR();},
+ draw(){rect(o.bg,0,0,320,192);txt(o.title,160,24,'#fff',10);txt('Попытка '+Math.min(this.r+1,o.rounds)+'/'+o.rounds+'   Попаданий '+this.hit,160,38,'#ffd84d',9);
+  rect('#111',38,110,244,20);rect('#3ac86a',40+this.zx,112,this.w,16);rect('#fff',40+this.x-2,106,4,28);
+  if(o.theme=='draw'){rect('#f8f4e0',60,50,200,46);for(let i=0;i<this.r;i++){const good=i<this.hit;rect(good?'#2a2a6a':'#a02a2a',70,56+i*8,180,1+(good?0:1));if(!good){rect('#a02a2a',140,55+i*8,40,3);}}}
+  else{rect('#fff',214,50,6,40);rect('#e86a2a',200,72,34,3);rect('#fff8',204,76,26,12);const bx=this.mt>0&&this.msg==o.ok?217:this.mt>0?250:160,by=this.mt>0&&this.msg==o.ok?78:this.mt>0?120:150;rect('#e87a2a',bx-5,by-5,10,10);rect('#222',bx-5,by,10,1);}
+  if(this.msg)txt(this.msg,160,160,'#ffd84d',13);
+  txt('Жми A, когда маркер в зелёной зоне',160,184,'#cde',8);}};}
+
+function mathQ(){const a=rnd(2,9),b=rnd(2,9),c=rnd(10,60),d=rnd(10,40),x=rnd(2,9),m=rnd(2,5);
+ const T=[[a+'×'+b,a*b],[c+' + '+d,c+d],[(c+d)+' − '+d,c],['x + '+b+' = '+(x+b)+', x = ?',x],[m+'x = '+(m*x)+', x = ?',x],[a+' + '+b+'×'+m,a+b*m],['2x − '+b+' = '+(2*x-b)+', x = ?',x]];
+ const q=T[rnd(0,T.length-1)];const ans=q[1];const w=new Set();while(w.size<2){const v=ans+[-10,-2,-1,1,2,10][rnd(0,5)];if(v!==ans&&v>0)w.add(v);}
+ const op=[ans,...w];for(let i=2;i>0;i--){const j=rnd(0,i);[op[i],op[j]]=[op[j],op[i]];}return{q:q[0],op,c:op.indexOf(ans)};}
+function Quiz(){const OK=['Надо же, Даня. Календарь не врёт — сегодня чудо.','Верно. Ошибись я — удивилась бы меньше.','Правильно. Запишу в журнал красной ручкой, как событие.','Хм. Даня, у тебя точно всё в порядке?'];
+ const BAD=['Нет. Но уверенность достойна музея.','Смелый ответ, Даня. Неправильный, но смелый.','Ответ — шедевр. Раздела «Как делать нельзя».','Нет. Но как красиво ты ошибся!'];
+ return{
+ init(){this.i=0;this.sc=0;this.next();},
+ next(){this.Q=mathQ();this.sel=0;this.t=9;this.res='';this.rt=0;},
+ update(dt){if(this.rt>0){this.rt-=dt;if(this.rt<=0){this.i++;if(this.i>=6)finishMG(this.sc);else this.next();}return;}
+  this.t-=dt;if(this.t<=0){this.res='Время вышло. Ты там думаешь или медитируешь?';this.rt=1.8;this.ok=0;beep(150,.3);}},
+ dir(d){if(this.rt>0)return;if(d=='left')this.sel=(this.sel+2)%3;if(d=='right')this.sel=(this.sel+1)%3;},
+ act(){if(this.rt>0)return;const ok=this.sel==this.Q.c;this.ok=ok;if(ok){this.sc++;this.res=OK[rnd(0,OK.length-1)];beep(900,.12);}else{this.res=BAD[rnd(0,BAD.length-1)];beep(150,.3);}this.rt=1.8;},
+ draw(){rect('#1f3a2a',0,0,320,192);rect('#2f5a3f',6,18,308,168);txt('КОНТРОЛЬНАЯ ПО АЛГЕБРЕ   '+(this.i+1)+'/6   верно: '+this.sc,160,32,'#ffd84d',9);
+  txt(this.Q.q,160,72,'#fff',20);
+  this.Q.op.forEach((v,i)=>{const x=36+i*86;rect(this.sel==i?'#ffd84d':'#fff',x-2,92,78,30);rect(this.rt>0&&i==this.Q.c?'#3ac86a':'#2a3a4a',x,94,74,26);txt(String(v),x+37,113,'#fff',14);});
+  rect('#111',40,134,240,6);rect('#ffd84d',41,135,238*clamp(this.t/9,0,1),4);
+  if(this.res){txt(this.res,160,162,this.ok?'#9fe79f':'#ff9a9a',8);txt('— Наталья Александровна',160,174,'#cde',8);}
+  else txt('◀ ▶ выбрать, A — ответить',160,168,'#cde',8);}};}
+
+function Shell(){return{
+ init(){this.ph='show';this.tm=1.4;this.pos=[0,1,2];this.sw=0;this.cur=1;this.ans=rnd(0,2);this.res='';this.lift=1;this.sx=[];this.anim=0;},
+ update(dt){this.tm-=dt;if(this.ph=='pick'){this.pt=(this.pt||0)+dt;if(this.pt>10){this.cur=rnd(0,2);this.act();}}
+  if(this.ph=='show'&&this.tm<=0){this.ph='shuf';this.sw=0;this.pick();}
+  else if(this.ph=='shuf'){this.anim+=dt;if(this.anim>=.35){this.anim=0;const[a,b]=this.pair;[this.pos[a],this.pos[b]]=[this.pos[b],this.pos[a]];this.sw++;if(this.sw>=9){this.ph='pick';this.lift=0;}else this.pick();}}
+  else if(this.ph=='rev'&&this.tm<=0)finishMG(this.ok?1:0);
+  if(this.ph=='show')this.lift=1;if(this.ph=='shuf')this.lift=0;},
+ pick(){let a=rnd(0,2),b=rnd(0,2);while(b==a)b=rnd(0,2);this.pair=[a,b];},
+ dir(d){if(this.ph!='pick')return;if(d=='left')this.cur=Math.max(0,this.cur-1);if(d=='right')this.cur=Math.min(2,this.cur+1);},
+ act(){if(this.ph!='pick')return;this.ph='rev';this.tm=1.4;this.lift=1;const slot=this.cur;this.ok=this.pos[slot]==this.ans;beep(this.ok?1000:150,.2);},
+ draw(){rect('#7a6a5a',0,0,320,192);txt('Где твоя куртка?',160,24,'#fff',11);txt(this.ph=='pick'?'Выбери вешалку: ◀ ▶ и A':this.ph=='show'?'Запомни, где синяя куртка!':this.ph=='rev'?(this.ok?'Нашёл! Это твоя куртка!':'Не та! Это чья-то чужая.'):'Следи внимательно...',160,40,'#ffd84d',9);
+  for(let s=0;s<3;s++){let sl=s;if(this.ph=='shuf'&&this.pair){const[a,b]=this.pair;const k=this.anim/.35;if(s==a)sl=a+(b-a)*k;if(s==b)sl=b+(a-b)*k;}
+   const x=70+sl*90;const id=this.pos[s];const open=this.lift&&(this.ph=='show'||(this.ph=='rev'));
+   rect('#111',x-24,92,48,66);rect('#4a3a2a',x-22,94,44,6);rect('#2a2a2a',x-2,100,4,8);
+   const jy=open?118:130;rect(id==this.ans?'#2a6adc':(id==1?'#c83a3a':'#6a8a4a'),x-12,jy,24,24);
+   if(!open||this.ph=='pick'||this.ph=='shuf')rect('#8a8a9a',x-20,104,40,50);
+   if(this.ph=='pick'&&this.cur==s)txt('▲',x,172,'#ffd84d',14);}}};}
+
+function Snake(){const C=20,Rr=10,S=16,Y0=16;return{
+ init(){this.b=[[10,5],[9,5],[8,5]];this.d=[1,0];this.nd=[1,0];this.tk=0;this.t=40;this.dead=0;this.end=0;this.food();},
+ food(){let f;do{f=[rnd(0,C-1),rnd(0,Rr-1)];}while(this.b.some(c=>c[0]==f[0]&&c[1]==f[1]));this.f=f;},
+ update(dt){if(this.end>0){this.end-=dt;if(this.end<=0)finishMG(this.b.length-3);return;}this.t-=dt;this.tk+=dt;if(this.t<=0){this.end=.8;return;}
+  if(this.tk>.15){this.tk=0;this.d=this.nd;const h=[this.b[0][0]+this.d[0],this.b[0][1]+this.d[1]];
+   if(h[0]<0||h[1]<0||h[0]>=C||h[1]>=Rr||this.b.some(c=>c[0]==h[0]&&c[1]==h[1])){this.dead=1;this.end=1;beep(120,.4);return;}
+   this.b.unshift(h);if(h[0]==this.f[0]&&h[1]==this.f[1]){beep(900,.06);this.food();}else this.b.pop();}},
+ dir(d){const v={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[d];if(v[0]!==-this.d[0]||v[1]!==-this.d[1])this.nd=v;},
+ draw(){rect('#10202a',0,0,320,192);for(let y=0;y<Rr;y++)for(let x=0;x<C;x++)rect((x+y)%2?'#16303c':'#13293a',x*S,Y0+y*S,S,S);
+  rect('#e8803a',this.f[0]*S+2,Y0+this.f[1]*S+2,12,12);rect('#fff',this.f[0]*S+6,Y0+this.f[1]*S+6,4,4);
+  this.b.forEach((c,i)=>rect(i?'#3ac86a':'#f3d36a',c[0]*S+1,Y0+c[1]*S+1,14,14));
+  txt('Змейка на школьном компьютере   длина '+this.b.length+'   время '+Math.ceil(this.t),160,12,'#fff',8);
+  if(this.dead)txt('GAME OVER',160,100,'#ff6a6a',20);}};}
+
+function Whack(){const H=[[80,70],[160,70],[240,70],[80,110],[160,110],[240,110],[80,150],[160,150],[240,150]];return{
+ init(){this.cur=4;this.t=25;this.act1=-1;this.at=0;this.sp=.6;this.sc=0;this.kind=0;this.msg='';this.mt=0;},
+ update(dt){this.t-=dt;this.mt-=dt;this.at-=dt;this.sp-=dt;
+  if(this.act1>=0&&this.at<=0){this.act1=-1;this.sp=.2+Math.random()*.4;}
+  if(this.act1<0&&this.sp<=0){this.act1=rnd(0,8);this.at=.9-Math.min(.4,(25-this.t)*.02);this.kind=Math.random()<.22?1:0;}
+  if(this.t<=0)finishMG(this.sc);},
+ dir(d){const x=this.cur%3,y=Math.floor(this.cur/3);if(d=='left'&&x>0)this.cur--;if(d=='right'&&x<2)this.cur++;if(d=='up'&&y>0)this.cur-=3;if(d=='down'&&y<2)this.cur+=3;},
+ act(){if(this.act1==this.cur){if(this.kind){this.sc=Math.max(0,this.sc-2);this.msg='Это же Миша! −2';beep(150,.2);}else{this.sc++;this.msg='Попал!';beep(900,.06);}this.act1=-1;this.sp=.3;this.mt=.5;}else{beep(200,.04);}},
+ draw(){rect('#bcd4ec',0,0,320,192);rect('#e8f0f8',0,50,320,142);txt('Снежные мишени: бей снеговиков, Мишу не трогай!',160,16,'#223',9);txt('Время '+Math.ceil(this.t)+'   Очки '+this.sc,160,30,'#223',9);
+  H.forEach((p,i)=>{rect('#8aa0b8',p[0]-24,p[1]+2,48,12);rect('#6a80a0',p[0]-20,p[1]+4,40,8);
+   if(this.act1==i){const k=this.kind;rect('#fff',p[0]-13,p[1]-26,26,26);rect(k?'#2a6adc':'#222',p[0]-14,p[1]-30,28,6);rect('#111',p[0]-6,p[1]-18,3,3);rect('#111',p[0]+3,p[1]-18,3,3);rect(k?'#f1c9a0':'#e86a2a',p[0]-2,p[1]-13,5,3);}
+   if(this.cur==i){rect('#e84a4a',p[0]-26,p[1]-34,2,50);rect('#e84a4a',p[0]+24,p[1]-34,2,50);rect('#e84a4a',p[0]-26,p[1]-34,52,2);rect('#e84a4a',p[0]-26,p[1]+14,52,2);}});
+  if(this.mt>0)txt(this.msg,160,180,'#a00',11);}};}
+
+
+function Arm(){return{
+ init(){this.p=50;this.t=14;this.f=0;},
+ update(dt){this.t-=dt;this.f+=dt;this.p-=(20+Math.sin(this.f*3)*8+(14-this.t)*.6)*dt;if(this.p>=100)finishMG(1);else if(this.p<=0)finishMG(0);else if(this.t<=0)finishMG(this.p>=50?1:0);},
+ act(){this.p=Math.min(100,this.p+5);beep(300,.02);},
+ draw(){rect('#6a5a4a',0,0,320,192);rect('#8a6a42',0,120,320,72);rect('#a87a44',20,112,280,14);txt('Армрестлинг с Гошей! Жми A!',160,26,'#fff',11);txt('Осталось '+Math.ceil(this.t)+' c',160,40,'#ffd84d',9);
+  const cx=60+this.p*2;rect('#f1c9a0',90,92,cx-90>0?cx-90:0,8);rect('#f1c9a0',cx,92,230-cx>0?230-cx:0,8);rect('#fff',cx-5,88,10,16);
+  ctx.save();ctx.scale(2,2);person(40-8+8,50,DANYA,'right',0,this.f*1000);person(110,50,byId.gosha,'left',0,this.f*1000);ctx.restore();
+  rect('#111',40,160,240,12);rect('#3ac86a',42,162,236*clamp(this.p/100,0,1),8);txt('Даня',60,184,'#fff',8);txt('Гоша',260,184,'#fff',8);}};}
+function RPS(){const NN=['КАМЕНЬ','НОЖНИЦЫ','БУМАГА'];return{
+ init(){this.s=0;this.e=0;this.sel=0;this.res='';this.rt=0;this.last=-1;},
+ update(dt){if(this.rt>0){this.rt-=dt;if(this.rt<=0){this.res='';this.last=-1;if(this.s>=2)finishMG(1);else if(this.e>=2)finishMG(0);}}},
+ dir(d){if(this.rt>0)return;if(d=='left')this.sel=(this.sel+2)%3;if(d=='right')this.sel=(this.sel+1)%3;},
+ act(){if(this.rt>0)return;const o=rnd(0,2);this.last=o;const r=(this.sel-o+3)%3;if(r==0)this.res='Ничья!';else if(r==2){this.s++;this.res='Ты выиграл раунд!';beep(900,.1);}else{this.e++;this.res='Миша выиграл раунд.';beep(150,.15);}this.rt=1.4;},
+ draw(){rect('#3a4a6a',0,0,320,192);txt('Камень-ножницы-бумага с Мишей (до 2 побед)',160,26,'#fff',10);txt('Даня '+this.s+' : '+this.e+' Миша',160,42,'#ffd84d',10);
+  NN.forEach((n,i)=>{const x=40+i*86;rect(this.sel==i?'#ffd84d':'#fff',x-2,80,78,34);rect('#2a3a5a',x,82,74,30);txt(n,x+37,102,'#fff',9);});
+  if(this.last>=0)txt('Миша выбрал: '+NN[this.last],160,138,'#cde',10);
+  if(this.res)txt(this.res,160,160,'#9fe79f',13);else txt('◀ ▶ выбрать, A — показать',160,170,'#cde',8);}};}
+function Guess(){return{
+ init(){this.n=rnd(1,10);this.v=5;this.tr=3;this.msg='Я загадал число от 1 до 10!';this.rt=0;this.end=-1;},
+ update(dt){if(this.rt>0){this.rt-=dt;if(this.rt<=0){this.rt=0;if(this.end>=0)finishMG(this.end);}}},
+ dir(d){if(this.rt>0)return;if(d=='up'||d=='right')this.v=Math.min(10,this.v+1);if(d=='down'||d=='left')this.v=Math.max(1,this.v-1);},
+ act(){if(this.rt>0)return;this.tr--;if(this.v==this.n){this.msg='Угадал!';this.end=1;this.rt=1.2;beep(1000,.15);}else{this.msg=this.v<this.n?'Больше!':'Меньше!';beep(200,.1);if(this.tr<=0){this.msg='Не угадал. Было '+this.n;this.end=0;this.rt=1.6;}}},
+ draw(){rect('#4a5a8a',0,0,320,192);txt('Угадай число Андрея',160,26,'#fff',11);txt('Попыток: '+this.tr,160,42,'#ffd84d',9);txt(String(this.v),160,112,'#fff',48);txt('▲ ▼ — число, A — ответить',160,150,'#cde',9);txt(this.msg,160,174,'#ffd84d',11);}};}
+function bubble(x,y,s){const w=s.length*4.6+10;rect('#fff',x-w/2,y-12,w,14);rect('#222',x-w/2,y-12,w,1);rect('#222',x-w/2,y+1,w,1);rect('#fff',x-2,y+2,4,4);txt(s,x,y-2,'#222',8);}
+function Cut(kind){
+ const G9=()=>[DANYA,byId.artemI,byId.misha,byId.gosha,byId.andrey,byId.stesha,byId.vasilisa,byId.arina,byId.lera];
+ return{
+ init(){this.t=0;this.fl=Array.from({length:50},()=>({x:Math.random()*320,y:Math.random()*192,s:.3+Math.random()}));},
+ update(dt){this.t+=dt;this.fl.forEach(f=>{f.y+=f.s*30*dt;if(f.y>192){f.y=0;f.x=Math.random()*320;}});if(kind=='home'&&this.t>=11)finishMG(0);},
+ draw(){const t=this.t,gr=G9();
+  if(kind=='gate'){const g=ctx.createLinearGradient(0,0,0,110);g.addColorStop(0,'#e8a86a');g.addColorStop(1,'#b8d0ec');ctx.fillStyle=g;ctx.fillRect(0,0,320,110);
+   rect('#e8f0f8',0,110,320,82);rect('#cddbe8',0,112,320,2);
+   rect('#c8a888',0,26,130,86);rect('#a88868',0,26,130,6);for(let i=0;i<3;i++)for(let j=0;j<2;j++){rect('#223',10+i*38,40+j*30,26,20);rect('#ffe8a8',12+i*38,42+j*30,22,16);}
+   rect('#6a3f1c',92,76,30,36);rect('#8a5a2c',95,79,24,33);rect('#ffd84d',113,96,3,3);txt('ШКОЛА',64,22,'#fff',9);
+   ctx.save();ctx.scale(2,2);gr.forEach((o,i)=>{const row=i<4?0:1,x=(row?66+(i-4)*17:78+i*17);person(x,(row?172:142)/2-16,o,'down',0,t*1000);});ctx.restore();
+   rect('#ffffff55',0,0,0,0);txt('Конец уроков. 15:10',250,52,'#fff',9);}
+  else{const g=ctx.createLinearGradient(0,0,0,118);g.addColorStop(0,'#2a2250');g.addColorStop(1,'#e8905a');ctx.fillStyle=g;ctx.fillRect(0,0,320,118);
+   for(let i=0;i<22;i++)rect(Math.floor(t*3+i)%7==0?'#fff0':'#fff',(i*47)%320,(i*23)%70,1,1);
+   rect('#1a1a30',0,86,70,40);rect('#1a1a30',90,70,60,56);rect('#1a1a30',170,90,80,36);rect('#1a1a30',260,78,60,48);
+   [[10,96],[40,96],[100,82],[130,82],[100,104],[180,100],[220,100],[270,90],[295,90]].forEach(([x,y])=>rect('#ffd87a',x,y,10,10));
+   rect('#dbe4f2',0,118,320,74);rect('#cdd8ea',0,150,320,2);
+   [60,180,300].forEach(x=>{rect('#2a2a38',x,84,3,40);rect('#ffe68a',x-4,80,11,6);const g2=ctx.createRadialGradient(x+1,86,2,x+1,100,40);g2.addColorStop(0,'rgba(255,230,150,.45)');g2.addColorStop(1,'rgba(255,230,150,0)');ctx.fillStyle=g2;ctx.fillRect(x-40,60,82,90);});
+   const ord=gr.map((o,i)=>({o,i,x:-190+t*44+i*23,y:158+((i*5)%3)*5})).sort((a,b)=>a.y-b.y);
+   ctx.save();ctx.scale(2,2);ord.forEach(e=>person(e.x/2-8,e.y/2-16,e.o,'right',Math.floor(t*6+e.i)%2?1:2,t*1000));ctx.restore();
+   if(t>2&&t<5)bubble(180,110,'Артём И.: Завтра повторим!');else if(t>5.5&&t<8.5)bubble(200,110,'Стеша: Даня, ты неплохо бросаешь!');else if(t>8.5)bubble(220,110,'Даня: Лучший день... почти.');}
+  ctx.fillStyle='#fff';this.fl.forEach(f=>ctx.fillRect(Math.round(f.x),Math.round(f.y),f.s>.8?2:1,f.s>.8?2:1));}};}
+function SnowFight(){const BOYS=['artemI','misha','gosha','andrey'],GIRLS=['stesha','vasilisa','arina','lera'];return{
+ init(){this.x=110;this.y=140;this.d='right';this.cd=0;this.lives=3;this.inv=0;this.t=45;this.b=[];this.out=0;this.msg='';this.mt=0;this.ft=0;
+  this.al=BOYS.map((id,i)=>({id,x:50+(i%2)*28,y:100+i*22,tx:60,ty:100+i*20,th:Math.random()*2,wt:0}));
+  this.en=GIRLS.map((id,i)=>({id,x:250+(i%2)*26,y:100+i*22,tx:250,ty:100,hp:3,th:1+Math.random()*2,wt:0,hit:0}));},
+ shoot(x,y,tx,ty,f){const d=Math.hypot(tx-x,ty-y)||1,sp=f=='e'?95:120;this.b.push({x,y,vx:(tx-x)/d*sp,vy:(ty-y)/d*sp,l:3,f});},
+ update(dt){this.t-=dt;this.cd-=dt;this.inv-=dt;this.mt-=dt;this.ft+=dt;
+  let mx=0,my=0;if(held=='left'){mx=-1;this.d='left';}if(held=='right'){mx=1;this.d='right';}if(held=='up'){my=-1;this.d='up';}if(held=='down'){my=1;this.d='down';}
+  this.x=clamp(this.x+mx*80*dt,16,304);this.y=clamp(this.y+my*80*dt,78,184);this.mov=mx||my;
+  this.al.forEach(a=>{a.th-=dt;a.wt-=dt;if(a.wt<=0){a.wt=1+Math.random()*1.5;a.tx=30+Math.random()*130;a.ty=84+Math.random()*96;}
+   a.x+=clamp(a.tx-a.x,-1,1)*30*dt;a.y+=clamp(a.ty-a.y,-1,1)*30*dt;
+   if(a.th<=0){a.th=1.2+Math.random()*1.5;const tg=this.en.filter(e=>e.hp>0);if(tg.length){const e=tg[rnd(0,tg.length-1)];this.shoot(a.x,a.y-10,e.x,e.y-10,'a');}}});
+  this.en.forEach(e=>{e.hit-=dt;if(e.hp<=0)return;e.wt-=dt;if(e.wt<=0){e.wt=1+Math.random()*2;e.tx=170+Math.random()*130;e.ty=84+Math.random()*96;}
+   e.x+=clamp(e.tx-e.x,-1,1)*34*dt;e.y+=clamp(e.ty-e.y,-1,1)*34*dt;e.th-=dt;
+   if(e.th<=0){e.th=1.3+Math.random()*1.3;const tg=Math.random()<.6?{x:this.x,y:this.y}:this.al[rnd(0,3)];this.shoot(e.x,e.y-10,tg.x+Math.random()*30-15,tg.y-10+Math.random()*20-10,'e');}});
+  this.b.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;
+   if(b.f=='e'&&this.inv<=0&&Math.hypot(b.x-this.x,b.y-(this.y-10))<9){b.l=0;this.inv=1.2;this.lives--;this.msg=['Бац!','Ай!','В лицо!'][rnd(0,2)];this.mt=.8;beep(150,.2);}
+   if(b.f!='e')this.en.forEach(e=>{if(e.hp>0&&Math.hypot(b.x-e.x,b.y-(e.y-10))<10){b.l=0;e.hp--;e.hit=.3;beep(700,.06);if(e.hp<=0){this.out++;this.msg=byId[e.id].n+' выбыла!';this.mt=1.2;}}});});
+  this.b=this.b.filter(b=>b.l>0&&b.x>0&&b.x<320&&b.y>56&&b.y<192);
+  if(this.lives<=0)finishMG(0);else if(this.out>=4)finishMG(2);else if(this.t<=0)finishMG(1);},
+ act(){if(this.cd>0)return;this.cd=.35;const v={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[this.d];this.b.push({x:this.x,y:this.y-10,vx:v[0]*150,vy:v[1]*150,l:2.2,f:'p'});beep(500,.04);},
+ draw(){rect('#dfeaf6',0,0,320,192);rect('#cfdcec',0,56,320,136);
+  for(let i=0;i<9;i++){const x=i*40+10;rect('#5a3a1a',x+6,34,4,12);rect('#1f6a3a',x,20,16,18);rect('#2da04a',x+3,12,10,12);rect('#f8fcff',x+3,22,4,1);}
+  rect('#fff',158,56,3,136);
+  const ents=[];this.al.forEach(a=>ents.push({y:a.y,o:byId[a.id],x:a.x,d:'right',fr:0}));
+  this.en.forEach(e=>{if(e.hp>0)ents.push({y:e.y,o:byId[e.id],x:e.x,d:'left',fr:e.hit>0?1:0,hp:e.hp});});
+  ents.push({y:this.y,o:DANYA,x:this.x,d:this.d,fr:this.mov?(Math.floor(this.ft*8)%2?1:2):0,me:1});
+  ents.sort((a,b)=>a.y-b.y).forEach(e=>{if(e.me&&this.inv>0&&Math.floor(this.ft*14)%2)return;ctx.save();ctx.scale(2,2);person(e.x/2-8,e.y/2-16,e.o,e.d,e.fr,this.ft*1000);ctx.restore();if(e.hp)txt('♥'.repeat(e.hp),e.x,e.y-46,'#e84a4a',8);});
+  this.b.forEach(b=>{rect('#e8f0f8',b.x-2,b.y-2,5,5);rect('#fff',b.x-1,b.y-2,3,3);});
+  rect('#e8f0f8e0',0,14,320,30);
+  txt('Мальчики против девочек!  Время '+Math.ceil(this.t)+'   Жизни '+'♥'.repeat(Math.max(0,this.lives))+'   Девочек выбыло '+this.out+'/4',160,26,'#223',8);
+  txt('Стрелки — бегать, A — бросить снежок',160,38,'#223',8);
+  if(this.mt>0)txt(this.msg,160,56,'#a00',11);}};}
+
+// ================= СЦЕНЫ УРОКОВ =================
+const TCH=[
+ {n:'Татьяна Владимировна',hair:'#8a5a2a',shirt:'#5aa86a',long:1},
+ {n:'Екатерина Константиновна',hair:'#c8a050',shirt:'#c85a8a',long:1,gl:1},
+ {n:'Марина Георгиевна',hair:'#7a3a2a',shirt:'#c83a3a',long:1,pants:'#1a1a2a'},
+ {n:'Борис Игоревич',hair:'#cfcfcf',shirt:'#f2f2f2',gl:1},
+ {n:'Наталья Шестакова',hair:'#7a7a7a',shirt:'#8a8a6a',long:1,gl:1},
+ {n:'Денис Александрович',hair:'#3a2a1a',shirt:'#6a4a8a',gl:1},
+ {n:'Наталья Александровна',hair:'#222',shirt:'#2a2a3a',long:1,gl:1}];
+const SCN=[
+ {wall:'#bfe0c0',floor:'#c9a070',b:'БИОЛОГИЯ',s:'Тема: Гербарий',mates:['stesha','vasilisa','arina','lera','veraE','veraG']},
+ {wall:'#c8d4ea',floor:'#c9a070',b:'ENGLISH',s:'Unit 5: My friends',mates:['lera','arina','vika','milena','anyaI','dasha']},
+ {wall:'#8aa0c0',floor:'#d8a868',b:'ФИЗКУЛЬТУРА',s:'Забег 100 м',mates:['vlad','artemI','misha','gosha','stesha','vasilisa']},
+ {wall:'#c0d8d8',floor:'#a0a8b0',b:'ХИМИЯ',s:'Реакции веществ',mates:['slava','dima','arina','lera','anyaV','artemM']},
+ {wall:'#d8d0a8',floor:'#a89870',b:'ГЕОГРАФИЯ',s:'Осадки в тундре',mates:['dasha','tasya','kirill','vadim','zhenya','lera']},
+ {wall:'#e0d8c8',floor:'#c0a078',b:'ЧЕРЧЕНИЕ',s:'Деталь №7',mates:['slava','dima','veraG','anyaI','stesha','arina']},
+ {wall:'#cfd8c0',floor:'#b89060',b:'АЛГЕБРА',s:'x²−5x+6=0',mates:['anyaV','veraE','stesha','vasilisa','vlad','vika']}];
+const JK={stesha:['Даня, ты опять без ручки?','Никите уже всё рассказала.','Даня, ты уже падал сегодня?'],vasilisa:['Даня, у тебя шнурок!','Даня опять в облаках.','Скинуть Никите фото?'],arina:['Спорим, у Дани тройка?','Даня, не шуми.','Даня как котёнок.'],lera:['Даня, не оборачивайся!','Даня-неудачник, ха!','Никита: «Держись, Даня!»'],
+ vlad:['Даня, я тебя обгоню!','Даня, дай списать... шутка.'],artemM:['(зевает)','Когда звонок?'],zhenya:['У меня нет ручки.','Я тут просто сижу.'],vadim:['Дайте ответ...','Двойка — это тоже оценка.'],slava:['...','Мы всё видим.'],dima:['Тсс.','Слава странный.'],anyaV:['Даня, тише!','Я всё решила.'],veraE:['Даня, не мешай!','Какая тема?'],veraG:['Записываю...','Даня, тише!'],milena:['Аня, смотри на Даню.','Хи-хи.'],anyaI:['Ха!','Милена, смотри.'],dasha:['Что задали?','Я забыла.'],tasya:['Хочу спать.','Zzz...'],kirill:['Скоро перемена?','Ну когда уже...'],misha:['Даня, держись.','Нормально.'],artemI:['Даня, не тормози.','Ха.'],gosha:['Даня, держись!','Ну и день.'],andrey:['Даня, не спи.','Ох.'],vika:['Даня, спасибо за помощь!','Где мы?']};
+const SB={slot:-1,id:'',txt:''};
+function drawScene(t){
+ const L=G.L,sc=SCN[L];
+ rect(sc.wall,0,0,320,80);rect(sc.floor,0,80,320,112);for(let y=84;y<192;y+=14)rect('#0002',0,y,320,1);
+ rect('#6a4a2a',0,76,320,4);
+ // окна
+ [[8,14],[268,14]].forEach(([x,y])=>{rect('#fff',x-2,y-2,48,36);rect('#9ad0f0',x,y,44,32);rect('#fff',x+21,y,2,32);rect('#fff',x,y+15,44,2);if(L!=1)rect('#fff',x+6,y+6,3,3);});
+ // доска
+ rect('#6a4a2a',86,6,148,56);rect('#1f3a2a',90,10,140,48);txt(sc.b,160,30,'#fff',13);txt(sc.s,160,46,'#cfe',9);
+ // реквизит
+ if(L==0){[[20,60],[40,60]].forEach(([x,y])=>{rect('#a8603a',x,y,10,8);rect('#2aa84a',x-2,y-10,14,11);});}
+ if(L==1){rect('#2a3a8a',250,52,40,24);rect('#fff',250,62,40,4);rect('#fff',268,52,4,24);rect('#c82a2a',250,63,40,2);rect('#c82a2a',269,52,2,24);}
+ if(L==3){[[22,66,'#e84a4a'],[44,66,'#4a9aff'],[262,66,'#3ac86a']].forEach(([x,y,c])=>{rect('#bcd',x,y-10,8,12);rect(c,x-3,y,14,10);});}
+ if(L==4){rect('#4a8ac8',20,52,60,24);rect('#3aa84a',28,56,16,10);rect('#3aa84a',50,60,20,12);}
+ if(L==5){rect('#fff',248,48,50,28);rect('#222',254,58,40,1);rect('#222',254,66,24,1);rect('#222',270,50,1,24);}
+ if(L==6){txt('f(x)=ax²+bx+c',60,66,'#334',9);}
+ if(L==2){rect('#fff',20,20,40,24);rect('#e86a2a',16,44,48,4);for(let x=0;x<320;x+=40)rect('#fff4',x,100,1,92);}
+ // учитель
+ ctx.save();ctx.scale(2,2);person(22,22,TCH[L],'down',0,t);ctx.restore();
+ txt(TCH[L].n,48,82,'#223',7);
+ // одноклассники
+ const P2=[[160,112],[220,112],[280,112],[160,150],[220,150],[280,150]];
+ sc.mates.forEach((id,i)=>{const o=byId[id],p=P2[i];ctx.save();ctx.scale(2,2);person(p[0]/2-8,p[1]/2-16,o,'up',0,t);ctx.restore();rect('#a87a44',p[0]-20,p[1]-6,40,10);rect('#c89a64',p[0]-20,p[1]-6,40,3);});
+ ctx.save();ctx.scale(2,2);person(32,72,DANYA,'up',0,t);ctx.restore();rect('#a87a44',60,170,40,10);rect('#c89a64',60,170,40,3);
+ txt('Даня',80,190,'#fff',7);
+ const slot=Math.floor(t/3400);if(slot!==SB.slot){SB.slot=slot;const id=sc.mates[rnd(0,5)];SB.id=id;const arr=JK[id]||['...'];SB.txt=arr[rnd(0,arr.length-1)];SB.i=sc.mates.indexOf(id);}
+ if(t%3400<2400&&SB.i>=0){const p=P2[SB.i],w=SB.txt.length*4.4+10,bx=Math.max(w/2+2,Math.min(318-w/2,p[0])),by=p[1]-58;rect('#fff',bx-w/2,by-10,w,13);rect('#222',bx-w/2,by-10,w,1);rect('#222',bx-w/2,by+2,w,1);rect('#fff',p[0]-2,by+3,4,4);txt(SB.txt,bx,by-1,'#222',7);}
+ const g2=ctx.createLinearGradient(0,0,0,192);g2.addColorStop(0,'rgba(255,255,230,.10)');g2.addColorStop(1,'rgba(0,0,30,.18)');ctx.fillStyle=g2;ctx.fillRect(0,0,320,192);
+}
+
+// ================= УРОКИ =================
+function lessonItemCheck(item,label,line){if(!G[item]){shame();return [['Даня',line||('(Без '+label+'... позор +1)')]];}return [];}
+const LES=[
+ {n:'Биология',
+  pre:n=>dialog([['Татьяна Владимировна','Здравствуйте, мои хорошие! Сегодня собираем гербарий. Кто любит биологию?'],['Все','Мы!!!'],['Даня','(Лучший урок. Его правда любят все.)'],['Татьяна Владимировна','Даня, ты без ручки? Ничего, возьми мою. Только верни!']],n),
+  mg:()=>Catch({time:20,badP:.25,bg:'#cfe8c0',bg2:'#8ac870',theme:'leaf',title:'Собери листья для гербария. Жуков не лови!'}),
+  post:(s,n)=>{const l=[];if(s>=15){ach('bio');l.push(['Татьяна Владимировна','Великолепно! Лучший гербарий в классе. Даня, я горжусь тобой.']);}else if(s>=8)l.push(['Татьяна Владимировна','Хорошо, Даня! Ты молодец.']);else l.push(['Татьяна Владимировна','Ничего, Даня. Главное — старался. Жуки сегодня агрессивные.']);l.push(['Даня','Звонок! Перемена. Надо найти ручку, тетрадь, учебник и дневник.']);dialog(l,n);},
+  r:s=>s/18},
+ {n:'Английский',
+  pre:n=>dialog([['Екатерина Константиновна','Good morning, class! Сегодня у нас новенькая — Вика.'],['Вика','Hello! My name is Vika. Я потерялась в школе. Дважды.'],['Екатерина Константиновна','Даня, ты поможешь Вике. Open your textbook, please.']].concat(lessonItemCheck('book','учебника','Я... без учебника. (позор +1)')).concat(G.book?[]:[['Екатерина Константиновна','No textbook? Then you share with Vika.']]),n),
+  mg:()=>Memory(),
+  post:(s,n)=>{dialog([[ 'Екатерина Константиновна',s>=5?'Excellent, Даня! Вот это словарный запас.':s>=3?'Not bad, Даня. Not bad.':'Даня, cat — это не «собака».'],['Вика','Даня, спасибо, что сидишь рядом. Ты первый, кто со мной заговорил.']],n);},
+  r:s=>s/6},
+ {n:'Физра',
+  pre:n=>dialog([['Марина Георгиевна','Построились! Сегодня забег на сто метров! Даня, а форма?'],['Даня','Я... в джинсах.'],['Марина Георгиевна','Значит, бежишь в джинсах. Зрелище будет!'],['Влад','Даня, сегодня я тебя обгоню.']],n),
+  mg:()=>Race(),
+  post:(s,n)=>{if(s==1){ach('race');byId.vlad&&(G.allies.add('race1'),G.allies.add('race2'));dialog([['Марина Георгиевна','Даня?! Первый?! Кто-нибудь, проверьте, живой ли он!'],['Влад','Ладно... признаю. Ты быстрый.']],n);}else dialog([['Марина Георгиевна',s==2?'Второй! Неплохо для человека в джинсах.':'Третий. Зато дошёл. И не упал. Почти.'],['Влад','Ха! В следующий раз тоже обгоню.']],n);},
+  r:s=>s==1?1:s==2?.6:.35},
+ {n:'Химия',
+  pre:n=>dialog([['Борис Игоревич','Тема: реакции. Руками не трогать, глазами не смотреть, носом не нюхать.'],['Слава','Мы вчера дома тоже опыт делали.'],['Дима','Мы пока живы.']].concat(lessonItemCheck('nb','тетради','Тетради нет... записываю на ладони. (позор +1)')),n),
+  mg:()=>Simon(),
+  post:(s,n)=>{if(s>=4){ach('chem');dialog([['Борис Игоревич','Фантастика, Даня! Ни капли на халате. Вы точно тот Даня?']],n);}else{shame();dialog([['Борис Игоревич','Все под парты! Даня, это было НЕ по инструкции.'],['Слава','Красиво получилось.'],['Даня','(Весь в пене. Позор +1.)']],n);}},
+  r:s=>s/4},
+ {n:'География',
+  pre:n=>dialog([['Наталья Шестакова','Тема урока: «Среднегодовое количество осадков в тундре». Откройте тетради.'],['Все','(тяжёлый вздох)'],['Даня','(Все ненавидят географию. Я тоже.)'],['Наталья Шестакова','Дневники на стол. Даня, где твой дневник?']].concat(G.diary?[]:(shame(),[['Наталья Шестакова','Записываю замечание. Позор +1.']])),n),
+  mg:()=>Stay(),
+  post:(s,n)=>{if(s>=3){ach('awake');dialog([['Наталья Шестакова','Даня не спит. Дожили до чуда.']],n);}else dialog([['Наталья Шестакова','Даня! Столица Австралии?'],['Даня','Сидней?'],['Наталья Шестакова','Канберра. Два.']],n);},
+  r:s=>s/3},
+ {n:'Черчение',
+  pre:n=>dialog([['Денис Александрович','Сегодня чертим деталь №7. Линии — ровные, как мои принципы.']].concat(lessonItemCheck('pen','ручки','Карандаша нет... (позор +1)')).concat([['Денис Александрович','Одолжу карандаш. Ровно на урок.']]),n),
+  mg:()=>Timing({rounds:5,speed:150,bg:'#8a7a6a',title:'Проведи ровные линии',theme:'draw',ok:'Ровно!',bad:'Криво!'}),
+  post:(s,n)=>{dialog([['Денис Александрович',s>=5?'Идеально. Хоть в учебник.':s>=3?'Сносно. Но можно лучше.':'Это чертёж или кардиограмма?']],n);},
+  r:s=>s/5},
+ {n:'Алгебра',
+  pre:n=>{const miss=4-have();const l=[['Наталья Александровна','Добрый день, 8Б. Сегодня контрольная.'],['Все','(стон)'],['Наталья Александровна','Даня, поздравляю с прибытием. Я уже начала думать, что ты прогуливаешь с особым талантом.']];
+   if(miss>0){shame(miss);l.push(['Наталья Александровна','Без '+[!G.pen&&'ручки',!G.nb&&'тетради',!G.book&&'учебника',!G.diary&&'дневника'].filter(Boolean).join(', ')+'... Это уже не рассеянность, это перформанс. (Позор +'+miss+')']);}
+   else l.push(['Наталья Александровна','Все вещи при себе?! Даня, у меня вопрос: ты точно Даня?']);
+   if(G.cheat){shame(2);ach('cheat');l.push(['Наталья Александровна','Даня, а что это торчит у тебя из рукава?'],['Даня','Э... закладка?'],['Наталья Александровна','Закладка по алгебре. Забираю. Позор +2. Решать будешь сам.']);}
+   l.push(['Наталья Александровна','Ну что ж. Шесть задач. Время пошло.']);dialog(l,n);},
+  mg:()=>Quiz(),
+  post:(s,n)=>{const l=[];if(s>=6){ach('alg5');l.push(['Наталья Александровна','Пять. Не верю своим глазам. Запишу красной ручкой — как событие.']);}else if(s>=4)l.push(['Наталья Александровна','Четыре. Даня, ты меня удивляешь. Приятно удивляешь.']);else if(s>=2)l.push(['Наталья Александровна','Три. С огоньком, надо сказать.']);else l.push(['Наталья Александровна','Два. Зато с каким достоинством!']);
+   l.push(['Наталья Александровна','Строга, но справедлива. Завтра — квадратные уравнения. Приходи, Даня. Я даже начала привыкать.']);dialog(l,n);},
+  r:s=>s/6}
+];
+function startLesson(i){
+ G.mode='lesson';G.L=i;held=null;mv=false;fadeA=1;$('skipb').style.display='none';hud();
+ const L=LES[i];
+ toast={t:'Урок '+(i+1)+' · '+SUBJ[i]+' · '+TCH[i].n+' · 8Б',until:performance.now()+3600};
+ L.pre(()=>startMG(L.mg(),s=>{G.scores[i]=L.r(s);L.post(s,()=>dialog([JL[i]],()=>endLesson(i)));}));
+}
+const JL=[['Лера','Даня, ты жуков любил больше, чем листья? Никите расскажу.'],['Арина','Даня, «cat» — это «собака», да? Мы запомнили.'],['Василиса','Даня, ты бежал так, будто опаздывал на урок. А он уже шёл!'],['Стеша','Даня, ты весь в пене! Тебе идёт. Сфотографировали.'],['Лера','Тише, Даня спит. Никита оценит этот кадр.'],['Арина','Даня, у тебя линия — как твоя жизнь: ровная, пока не споткнётся.'],['Стеша','Даня, ну как алгебра? Арина спорила, что ты получишь не пятёрку.']];
+const NIK=['','В чате Никита пишет: Девчонки, что там? Даня пришёл вообще?','В чате Никита пишет: Говорят, Даня на английском что-то учудил))','В чате Никита пишет: Даня на физре опять последний? Пишите!','В чате Никита пишет: ХИМИЯ?! Я в шоке. Даня, держись.','В чате Никита пишет: География... наконец-то перемена, да?','В чате Никита пишет: Даня, последний урок. Алгебра! Ты справишься!'];
+const BRK=[null,
+ n=>dialog([['Звонок','ДЗЫНЬ! Перемена 1.'],['Влад','Эй, Даня! Это твой дневник? Теперь он мой!'],['Даня','Влад, отдай!'],['Влад','Приходи в спортзал, если осмелишься.']],()=>{G.vladHas=1;n();}),
+ n=>dialog([['Даня','Есть хочется. В столовой булочки! Можно взять у стойки.'],['Даня','И Вика говорила, что ей надо в столовую...']],n),
+ n=>dialog([['Даня','Моя куртка... кажется, в гардеробе всё перепутали.'],['Даня','Надо проверить вешалки.']],n),
+ n=>dialog([['Даня','Фу, пахнет химией. Но я выжил!'],['Слава','Даня, зайди в информатику. Там компьютеры... и змейка.']],n),
+ n=>dialog([['Артём И.','Все сонные после географии. Айда во двор: снежные мишени!'],['Даня','(Только Мишу не задеть.)']],n),
+ n=>dialog([['Аня В.','Даня, следующий урок — алгебра. Наталья Александровна строгая, но крутая. Она иронизирует, но не злая.'],['Даня','(Надо собрать все вещи. И не растеряться.)']],n)];
+function endLesson(i){
+ if(i==6)return finishDay();
+ G.mode='break';G.brk=i+1;G.bs=110;mv=false;held=null;fadeA=1;
+ P.x=21;P.y=11;P.dir='down';rx=21;ry=11;cam.x=-999;trail=[];
+ if(i==0){[['artemM',9,12],['zhenya',10,12],['vadim',11,12],['vika',24,12]].forEach(([id,x,y])=>{const o=byId[id];o.x=o.hx=x;o.y=o.hy=y;});}
+ $('skipb').style.display='flex';hud();BRK[i+1](()=>{});
+}
+function nextLesson(){if(G.mode!='break')return;const i=G.brk;dialog([['Звонок','ДЗЫНЬ! Начинается урок: '+SUBJ[i]+'.']],()=>startLesson(i));}
+
+// ================= МИНИ-ИГРЫ НА ПЕРЕМЕНАХ =================
+const BG={
+ buns:{t:'V',mk:()=>Catch({time:18,badP:.25,bg:'#f0e2c0',bg2:'#c8a870',theme:'buns',title:'Лови булочки! Капусту не бери'}),thr:10,a:'buns',n:'Булочки'},
+ throw:{t:'H',mk:()=>Timing({rounds:5,speed:170,bg:'#6a4a2a',title:'Бросок в кольцо',theme:'throw',ok:'В кольцо!',bad:'Мимо!'}),thr:3,a:'hoop',n:'Бросок'},
+ shell:{t:'R',mk:()=>Shell(),thr:1,a:'jacket',n:'Куртка'},
+ snake:{t:'C',mk:()=>Snake(),thr:6,a:'snake',n:'Змейка'},
+ whack:{t:'M',mk:()=>Whack(),thr:10,a:'snowman',n:'Мишени'}};
+const TILEBG={V:'buns',H:'throw',R:'shell',C:'snake',M:'whack'};
+function playBG(id){
+ const g=BG[id];
+ dialog([['Даня','Попробую: '+g.n+'.']],()=>startMG(g.mk(),s=>{
+  G.bs-=12;const best=(G.bg[id]||0);G.bg[id]=Math.max(best,s);const good=s>=g.thr;
+  const l=[['Даня','Результат: '+s+(good?'. Отлично!':'. Можно лучше.')]];
+  if(good&&!unlocked.has(g.a)){ach(g.a);shame(-1);l.push(['Даня','Позор немного смягчился (−1).']);}
+  dialog(l);}));
+}
+
+
+
+function Pen(){const GX=160;return{
+ init(){this.t=0;this.n=5;this.i=0;this.g=0;this.ph='aim';this.pt=0;this.a=0;this.kz=1;this.msg='';this.res=0;this.bx=GX;this.by=162;},
+ update(dt){this.t+=dt;
+  if(this.ph=='aim')this.a=Math.sin(this.t*3.4);
+  else if(this.ph=='shot'){this.pt+=dt;const k=Math.min(1,this.pt/.35);this.bx=GX+(this.tx-GX)*k;this.by=162+(this.ty-162)*k;if(this.pt>.35){this.ph='res';this.pt=0;if(this.res){this.g++;this.msg='ГОЛ!';sfx('win');}else{this.msg=this.wide?'Мимо ворот!':'Артём поймал!';sfx('bonk');}}}
+  else if(this.ph=='res'){this.pt+=dt;if(this.pt>1.1){this.i++;if(this.i>=this.n||this.g>=3)return finishMG(this.g>=3?1:0);this.ph='aim';this.msg='';this.bx=GX;this.by=162;this.kz=1;}}},
+ act(){if(this.ph!='aim')return;const a=this.a;this.wide=Math.abs(a)>.92;const z=a<-.33?0:a>.33?2:1;this.kz=rnd(0,2);const corner=Math.abs(a)>.6;
+  this.res=(!this.wide&&!(this.kz==z&&Math.random()<(corner?.5:.85)))?1:0;
+  this.tx=GX+a*66;this.ty=this.res||!this.wide?92:80;if(this.wide)this.ty=90;this.ph='shot';this.pt=0;beep(300,.06);},
+ draw(){rect('#7ab0e0',0,0,320,60);rect('#e8f0f8',0,60,320,132);for(let i=0;i<7;i++)rect('#dbe6f0',i*50-8,100+(i%2)*30,26,3);
+  rect('#fff',86,44,148,3);rect('#fff',86,44,3,66);rect('#fff',231,44,3,66);for(let x=92;x<230;x+=8)rect('#ffffff55',x,47,1,60);for(let y=52;y<108;y+=8)rect('#ffffff55',89,y,142,1);
+  txt('Пенальти! Бьёшь по Артёму И.',160,27,'#fff',10);txt('Гол: '+this.g+' (нужно 3)   Удар '+Math.min(this.n,this.i+1)+'/'+this.n,160,39,'#ffd84d',8);
+  const kx=GX+(this.ph=='res'||(this.ph=='shot'&&this.pt>.15)?(this.kz-1)*44:0);
+  ctx.save();ctx.scale(2,2);person(kx/2-8,28,byId.artemI,'down',0,this.t*1000);ctx.restore();
+  person(GX-8,150,DANYA,'up',0,this.t*1000);
+  if(this.ph=='aim'){const mx=GX+this.a*66;rect('#a8323e',mx-1,50,3,58);rect('#ffd84d',mx-4,46,9,4);txt('A — удар',160,186,'#cde',8);}
+  rect('#14141f',this.bx-4,this.by-4,9,9);rect('#fff',this.bx-3,this.by-3,7,7);rect('#888',this.bx-1,this.by-1,3,3);
+  if(this.msg)txt(this.msg,160,134,this.res?'#9fe79f':'#ff9a9a',16);}};}
+
+
+// ================= СУМО, ИГРЫ С ДЕВОЧКАМИ =================
+const fr=(a,b)=>a+Math.random()*(b-a);
+function sumoFig(x,y,o,f,push,col){const bob=Math.round(Math.sin(performance.now()/80)*push);
+ rect('rgba(0,0,0,.28)',x-18,y+22,36,6);
+ rect('#e8b890',x-12,y+20,9,7);rect('#e8b890',x+3,y+20,9,7);rect('#14141f',x-12,y+26,9,1);rect('#14141f',x+3,y+26,9,1);
+ rect('#14141f',x-15,y-9+bob,30,31);rect('#e8b890',x-14,y-8+bob,28,29);rect('#f4d0ac',x-10+(f>0?1:3),y-5+bob,11,12);rect('#c89870',x-14,y+10+bob,28,1);
+ rect(col,x-14,y+13+bob,28,8);rect('rgba(255,255,255,.25)',x-14,y+13+bob,28,2);
+ rect('#14141f',x+(f>0?9:-21),y-2+bob,12,9);rect('#e8b890',x+(f>0?10:-20),y-1+bob,10,7);
+ rect('#14141f',x-9+f*4,y-24+bob,18,17);rect('#f4d0ac',x-8+f*4,y-23+bob,16,15);rect(o.hair,x-8+f*4,y-25+bob,16,6);
+ rect('#222',x+(f>0?1:-6)+f*4,y-18+bob,2,2);rect('#222',x+(f>0?5:-2)+f*4,y-18+bob,2,2);rect('#a8523e',x+(f>0?2:-3)+f*4,y-12+bob,5,1);}
+function Sumo(){return{
+ init(){this.p=0;this.rw=0;this.rl=0;this.t=0;this.burst=0;this.bt=1.2;this.msg='';this.rt=0;this.tap=0;this.lim=22;},
+ end(w){if(w){this.rw++;this.msg='Даня выпихнул Мишу!';sfx('win');}else{this.rl++;this.msg='Миша выпихнул Даню!';sfx('bonk');}this.rt=1.6;},
+ update(dt){
+  if(this.rt>0){this.rt-=dt;if(this.rt<=0){if(this.rw>=2)return finishMG(1);if(this.rl>=2)return finishMG(0);this.p=0;this.msg='';this.t=0;this.burst=0;this.bt=1.2;}return;}
+  this.t+=dt;this.bt-=dt;this.tap=Math.max(0,this.tap-dt*4);
+  if(this.bt<=0){this.burst=this.burst?0:1;this.bt=this.burst?fr(.8,1.4):fr(1.1,2);if(this.burst)beep(180,.1);}
+  this.p-=(this.burst?.5:.16)*dt*(1+(this.rw+this.rl)*.12);
+  if(this.p>=1)return this.end(1);if(this.p<=-1)return this.end(0);
+  if(this.t>=this.lim)this.end(this.p>=0);},
+ act(){if(this.rt>0)return;this.p+=this.burst?.05:.08;this.tap=1;beep(260+Math.random()*80,.03);},
+ draw(){rect('#6a4a3a',0,0,320,192);rect('#7a5844',0,0,320,60);for(let i=0;i<8;i++)rect('#5a3c2e',i*44,60,2,132);
+  txt('СУМО с Мишей · до 2 побед',160,26,'#fff',10);txt('Даня '+this.rw+' : '+this.rl+' Миша',160,40,'#ffd84d',9);
+  ctx.fillStyle='#d8b878';ctx.beginPath();ctx.ellipse(160,118,112,50,0,0,7);ctx.fill();ctx.strokeStyle='#e8e0c0';ctx.lineWidth=4;ctx.stroke();
+  ctx.strokeStyle='#8a6a3a';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(160,118,98,42,0,0,7);ctx.stroke();rect('#a88848',158,96,4,44);
+  const c=160-this.p*70,fall=this.rt>0?Math.min(1,(1.6-this.rt)*2):0,dy=fall*12;
+  const dl=this.rt>0&&this.msg.indexOf('Миша выпихнул')==0,ml=this.rt>0&&!dl;
+  if(!dl)sumoFig(c-20,104,DANYA,1,this.burst?0:1+this.tap*2,'#2a6adc');else sumoFig(c-20-fall*20,104+dy,DANYA,1,0,'#2a6adc');
+  if(!ml)sumoFig(c+20,104,byId.misha,-1,this.burst?2:0,'#222');else sumoFig(c+20+fall*20,104+dy,byId.misha,-1,0,'#222');
+  rect('#222',40,160,240,8);rect('#a8323e',41,161,238,6);const px=160-this.p*119;rect('#ffd84d',px-2,158,5,12);
+  txt('ДАНЯ',50,182,'#cde',7);txt('МИША',270,182,'#cde',7);
+  if(this.msg)txt(this.msg,160,152,'#9fe79f',12);else txt(this.burst?'Миша давит! Жми A чаще!':'Миша выдохся — давай, A!',160,152,this.burst?'#ff9a9a':'#cde',9);}};}
+function Selfie(){const NM=['stesha','lera','arina','vasilisa'];return{
+ init(){this.x=160;this.y=100;this.t=30;this.sc=0;this.tg=null;this.sp=.8;this.msg='';this.mt=0;this.fl=0;},
+ update(dt){this.t-=dt;this.mt-=dt;this.fl-=dt;this.sp-=dt;let mx=0,my=0;if(held=='left')mx=-1;if(held=='right')mx=1;if(held=='up')my=-1;if(held=='down')my=1;
+  this.x=clamp(this.x+mx*120*dt,24,296);this.y=clamp(this.y+my*120*dt,52,172);
+  if(this.tg){this.tg.l-=dt;this.tg.x+=this.tg.vx*dt;if(this.tg.l<=0||this.tg.x<20||this.tg.x>300){this.tg=null;this.sp=.35;}}
+  else if(this.sp<=0)this.tg={id:NM[rnd(0,3)],x:fr(50,270),y:fr(70,160),vx:fr(-45,45),l:fr(1.4,2.2)};
+  if(this.t<=0)finishMG(this.sc>=6?1:0);},
+ act(){this.fl=.18;const g=this.tg;beep(1400,.05);if(g&&Math.abs(g.x-this.x)<24&&Math.abs(g.y-30-this.y)<28){this.sc++;this.msg='Классный кадр!';this.mt=.8;this.tg=null;this.sp=.4;sfx('stk');}else{this.msg='Мимо...';this.mt=.5;}},
+ draw(){rect('#e8c8d8',0,0,320,192);rect('#d8b0c8',0,0,320,52);for(let i=0;i<10;i++)rect('#f4dce8',i*34,58+(i%3)*30,18,3);
+  txt('СЕЛФИ-ЧЕЛЛЕНДЖ · поймай подруг в кадр',160,29,'#6a2a4a',10);txt('Кадров: '+this.sc+' / 6   Время: '+Math.max(0,Math.ceil(this.t)),160,44,'#8a2a5a',9);
+  if(this.tg){const g=this.tg;ctx.save();ctx.scale(2,2);person(g.x/2-8,g.y/2-16,byId[g.id],'down',0,performance.now());ctx.restore();}
+  const x=this.x,y=this.y,c='#fff';rect(c,x-22,y-22,10,3);rect(c,x-22,y-22,3,10);rect(c,x+12,y-22,10,3);rect(c,x+19,y-22,3,10);rect(c,x-22,y+19,10,3);rect(c,x-22,y+12,3,10);rect(c,x+12,y+19,10,3);rect(c,x+19,y+12,3,10);rect('#ff5a6a',x-1,y-4,3,9);rect('#ff5a6a',x-4,y-1,9,3);
+  if(this.fl>0){ctx.fillStyle='rgba(255,255,255,'+(this.fl*5)+')';ctx.fillRect(0,0,320,192);}
+  if(this.mt>0)txt(this.msg,160,172,'#6a2a4a',12);else txt('Стрелки — рамка, A — снимок',160,184,'#6a2a4a',8);}};}
+const FACTS=[['Вода кипит при 100 °C на уровне моря.',1],['Столица Австралии — Сидней.',0],['У паука восемь ног.',1],['Земля плоская, как блин.',0],['Мёд практически не портится.',1],['Корень из 81 равен 8.',0],['Самая большая планета Солнечной системы — Юпитер.',1],['Киты — это рыбы.',0],['На Байкале около пятой части мировых запасов пресной воды.',1],['Пингвины умеют летать.',0],['Сумма углов треугольника — 180°.',1],['Первым человеком в космосе был Юрий Гагарин.',1],['Число 0 — чётное.',1],['Молния никогда не бьёт в одно место дважды.',0],['Летучая мышь — это птица.',0]];
+function Facts(){return{
+ init(){this.q=FACTS.slice().sort(()=>Math.random()-.5).slice(0,8);this.i=0;this.sc=0;this.tl=6;this.res='';this.rt=0;},
+ ans(v){if(this.rt>0)return;const ok=v===this.q[this.i][1];if(ok){this.sc++;this.res='Верно!';sfx('stk');}else{this.res=v===null?'Время вышло!':'Не-а!';sfx('bonk');}this.rt=.9;},
+ update(dt){if(this.rt>0){this.rt-=dt;if(this.rt<=0){this.i++;this.tl=6;this.res='';if(this.i>=8)finishMG(this.sc>=6?1:0);}return;}this.tl-=dt;if(this.tl<=0)this.ans(null);},
+ dir(d){if(d=='left')this.ans(0);if(d=='right')this.ans(1);},
+ act(){},
+ draw(){if(this.i>=8)return;rect('#3a2a5a',0,0,320,192);txt('ПРАВДА ИЛИ ЛОЖЬ от Леры',160,28,'#fff',10);txt('Вопрос '+(this.i+1)+'/8 · верно: '+this.sc+' (нужно 6)',160,44,'#ffd84d',8);
+  rect('#fff',30,52,260,56);rect('#222',30,52,260,2);const ls=wrapT(this.q[this.i][0],40);ls.forEach((l,k)=>txt(l,160,76+k*12-(ls.length-1)*5,'#222',10));
+  rect('#a8323e',30,124,120,34);rect('#2a8a4a',170,124,120,34);txt('◀ ЛОЖЬ',90,146,'#fff',11);txt('ПРАВДА ▶',230,146,'#fff',11);
+  rect('#222',30,170,260,6);rect('#ffd84d',31,171,Math.max(0,this.tl/6*258),4);
+  if(this.res)txt(this.res,160,116,this.res=='Верно!'?'#9fe79f':'#ff9a9a',12);}};}
+function TTT(){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ const win=(b,m)=>L.some(l=>l.every(i=>b[i]==m));
+ return{
+ init(){this.b=Array(9).fill('');this.c=4;this.turn=0;this.wt=0;this.res='';this.rt=0;this.end=-1;},
+ chk(){if(win(this.b,'X')){this.res='Даня победил!';this.end=1;this.rt=1.4;sfx('win');return 1;}if(win(this.b,'O')){this.res='Арина победила!';this.end=0;this.rt=1.4;sfx('bonk');return 1;}if(this.b.every(x=>x)){this.res='Ничья!';this.end=0;this.rt=1.4;return 1;}return 0;},
+ ai(){const b=this.b,e=b.map((v,i)=>v?-1:i).filter(i=>i>=0);const tryM=m=>e.find(i=>{b[i]=m;const w=win(b,m);b[i]='';return w;});
+  let m=Math.random()<.2?e[rnd(0,e.length-1)]:undefined;if(m===undefined)m=tryM('O');if(m===undefined)m=tryM('X');if(m===undefined&&!b[4])m=4;if(m===undefined){const cs=[0,2,6,8].filter(i=>!b[i]);m=cs.length?cs[rnd(0,cs.length-1)]:e[rnd(0,e.length-1)];}
+  b[m]='O';beep(400,.05);},
+ update(dt){if(this.rt>0){this.rt-=dt;if(this.rt<=0)finishMG(this.end);return;}if(this.turn==1){this.wt-=dt;if(this.wt<=0){this.ai();this.turn=0;this.chk();}}},
+ dir(d){if(this.turn||this.rt>0)return;const x=this.c%3,y=Math.floor(this.c/3);if(d=='left'&&x>0)this.c--;if(d=='right'&&x<2)this.c++;if(d=='up'&&y>0)this.c-=3;if(d=='down'&&y<2)this.c+=3;},
+ act(){if(this.turn||this.rt>0||this.b[this.c])return;this.b[this.c]='X';beep(700,.05);if(!this.chk()){this.turn=1;this.wt=.5;}},
+ draw(){rect('#2a4a6a',0,0,320,192);txt('КРЕСТИКИ-НОЛИКИ с Ариной',160,28,'#fff',10);txt('Ты — X. Арина — O. Выиграй!',160,42,'#ffd84d',8);
+  for(let i=0;i<9;i++){const x=100+(i%3)*50,y=48+Math.floor(i/3)*44;rect(this.c==i?'#ffd84d':'#fff',x,y,46,40);rect('#e8eef8',x+2,y+2,42,36);
+   if(this.b[i])txt(this.b[i],x+23,y+30,this.b[i]=='X'?'#2a6adc':'#c8323e',26);}
+  if(this.res)txt(this.res,160,186,'#9fe79f',12);else txt('Стрелки — клетка, A — поставить X',160,186,'#cde',8);}};}
+function Rhythm(){const LX=[110,160,210],HY=150,SP=95;return{
+ init(){this.t=0;this.n=[];for(let i=0;i<16;i++)this.n.push({lane:rnd(0,2),at:1.6+i*.62+(i>7?-.06*(i-7):0),st:0});this.hits=0;this.combo=0;this.msg='';this.mt=0;this.fl=[0,0,0];},
+ update(dt){this.t+=dt;this.mt-=dt;this.fl=this.fl.map(v=>Math.max(0,v-dt*4));
+  this.n.forEach(o=>{if(!o.st&&this.t>o.at+.2){o.st=2;this.combo=0;this.msg='Мимо';this.mt=.4;}});
+  if(this.t>this.n[15].at+1.2)finishMG(this.hits>=10?1:0);},
+ dir(d){const l=d=='left'?0:d=='up'?1:d=='right'?2:-1;if(l<0)return;this.fl[l]=1;const o=this.n.filter(q=>!q.st&&q.lane==l&&Math.abs(q.at-this.t)<.2).sort((a,b)=>Math.abs(a.at-this.t)-Math.abs(b.at-this.t))[0];
+  if(o){o.st=1;this.hits++;this.combo++;this.msg=Math.abs(o.at-this.t)<.08?'ИДЕАЛЬНО!':'Хорошо!';this.mt=.4;beep(500+l*200+this.combo*12,.07);}else{this.combo=0;beep(150,.06);}},
+ act(){},
+ draw(){rect('#5a3a2a',0,0,320,192);rect('#7a5236',0,0,320,50);txt('БУЛОЧКИ В РИТМ · Василиса',160,29,'#fff',10);txt('Попаданий: '+this.hits+' / 16 (нужно 10)   Комбо: '+this.combo,160,44,'#ffd84d',8);
+  LX.forEach((x,i)=>{rect('#3a2418',x-24,50,48,142);rect(this.fl[i]>0?'#ffe28a':'#e8c898',x-22,HY-6,44,12);rect('#14141f',x-22,HY-6,44,1);txt(['◀','▲','▶'][i],x,HY+4,'#3a2418',9);});
+  this.n.forEach(o=>{if(o.st==1)return;const y=HY-(o.at-this.t)*SP;if(y<50||y>190)return;const x=LX[o.lane];rect('#14141f',x-12,y-8,24,16);rect(o.st==2?'#777':'#e8a84a',x-11,y-7,22,14);rect(o.st==2?'#999':'#f4c878',x-9,y-6,12,3);rect('#b8782a',x-11,y+3,22,3);});
+  spr(280,172,byId.vasilisa,'left',0);
+  if(this.mt>0)txt(this.msg,160,176,'#fff',12);else txt('Жми ◀ ▲ ▶ когда булочка на линии',160,184,'#cde',8);}};}
+
+// ================= ЧАТ (Никита только здесь) =================
+function wrapT(t,n){const w=String(t).split(' '),o=[];let l='';w.forEach(x=>{if((l+' '+x).trim().length>n){if(l)o.push(l);l=x;}else l=(l+' '+x).trim();});if(l)o.push(l);return o;}
+const CCOL={'Никита':'#2a6adc','Стеша':'#e85a5a','Лера':'#c8a02a','Арина':'#5a8ae8','Василиса':'#3aa83a','Даня':'#2a8a4a','Вера Г.':'#8a5ac8'};
+function Chat(c){return{
+ init(){this.m=[];this.i=0;this.t=0;this.ph='in';this.sel=0;this.re=[];this.sc=0;this.lines=typeof c.lines=='function'?c.lines():c.lines;},
+ push(l){this.m.push(l);beep(l[0]=='Даня'?700:980,.05);},
+ update(dt){this.t+=dt;
+  if(this.ph=='in'||this.ph=='re'){const arr=this.ph=='in'?this.lines:this.re;
+   if(this.t>1.15){this.t=0;if(this.i<arr.length)this.push(arr[this.i++]);else if(this.ph=='in')this.ph='ask';else{this.ph='end';}}}
+  else if(this.ph=='end'&&this.t>6)finishMG(this.sc);},
+ dir(d){if(this.ph!='ask')return;const n=c.opts.length;if(d=='up'||d=='left')this.sel=(this.sel+n-1)%n;if(d=='down'||d=='right')this.sel=(this.sel+1)%n;beep(500,.03);},
+ act(){
+  if(this.ph=='in'||this.ph=='re'){this.t=2;return;}
+  if(this.ph=='ask'){const o=c.opts[this.sel];this.push(['Даня',o[0]]);this.re=o[1];this.sc=o[2];if(o[2])shame(o[2]);this.ph='re';this.i=0;this.t=0;return;}
+  if(this.ph=='end')finishMG(this.sc);},
+ draw(){
+  rect('#14142a',0,0,320,192);for(let i=0;i<40;i++)rect('#1e1e3a',(i*53)%320,(i*37)%192,2,2);
+  rect('#000',64,1,192,190);rect('#e9eff6',67,4,186,184);
+  rect('#2a6adc',67,4,186,17);txt(c.title,160,16,'#fff',8);
+  // сообщения
+  let y=124;const items=[];
+  for(let k=this.m.length-1;k>=0&&y>24;k--){const [w,tt]=this.m[k];const ls=wrapT(tt,27);const h=ls.length*9+13;y-=h+3;items.push([w,ls,y,h]);}
+  items.forEach(([w,ls,yy,h])=>{if(yy<22)return;const me=w=='Даня',bw=Math.min(150,Math.max(...ls.map(l=>l.length))*4.9+10),bx=me?250-bw:70;
+   rect(me?'#bfe8c8':'#fff',bx,yy,bw,h);rect(me?'#8ac89a':'#cfd6e0',bx,yy+h-1,bw,1);
+   ctx.font='7px monospace';ctx.textAlign='left';ctx.fillStyle=CCOL[w]||'#555';ctx.fillText(w,bx+4,yy+8);
+   ls.forEach((l,i)=>{ctx.font='8px monospace';ctx.fillStyle='#111';ctx.fillText(l,bx+4,yy+17+i*9);});});
+  // нижняя панель
+  rect('#cfd6e0',67,126,186,62);
+  if(this.ph=='ask'){
+   txt('Что ответить?  ▲▼ выбрать · A',160,135,'#445',7);
+   c.opts.forEach((o,i)=>{const yy=138+i*17,sel=i==this.sel;rect(sel?'#ffd84d':'#fff',70,yy,180,16);rect(sel?'#a8323e':'#8a96aa',70,yy,2,16);
+    const ls=wrapT(o[0],36).slice(0,2);ctx.font='7px monospace';ctx.textAlign='left';ctx.fillStyle='#111';ls.forEach((l,j)=>ctx.fillText(l,75,yy+(ls.length>1?6:10)+j*7));});
+  }else if(this.ph=='end'){txt('Нажми A',160,158,'#445',8);}
+  else{const arr=this.ph=='in'?this.lines:this.re;const nx=arr[this.i];if(nx){const d='.'.repeat(1+Math.floor(this.t*4)%3);txt(nx[0]+' печатает'+d,160,160,'#667',8);}txt('A — быстрее',160,182,'#889',7);}
+ }};}
+const CHATS=[null,
+ {title:'Чат с Никитой 🌐',lines:[['Никита','Девчонки, что там? Даня пришёл вообще?'],['Стеша','Пришёл. Весь в снегу, как снеговик 😂'],['Никита','Даня, ты в чате? Как биология?']],
+  opts:[['Пятёрку получу, вот увидишь!',[['Никита','Вот это настрой 💪'],['Лера','Ага, мечтай)']],0],['Я лист поймал. Он убежал.',[['Никита','ААА 😂😂'],['Арина','Скриним!']],1],['Жаль, что тебя тут нет. Было бы веселее.',[['Никита','Я же с вами по ту сторону экрана 😄 Держись, Даня!']],-1]]},
+ {title:'Чат с Никитой 🌐',lines:[['Никита','Как английский? Даня что-то учудил, мне уже сказали))'],['Лера','Он сказал, что «cat» — это «собака» 🐶'],['Никита','Серьёзно?! Даня, это правда?']],
+  opts:[['Это была шутка. Тактическая.',[['Никита','Ну-ну 😏'],['Лера','Не верим!']],0],['Cat — это кот. Я просто проверял вас.',[['Арина','Ага, конечно!'],['Никита','Уважаю выдержку)']],0],['Это всё Лера выдумала!',[['Лера','Я?! Позор тебе!'],['Никита','Лера, не сдавай его 😂']],1]]},
+ {title:'Чат с Никитой 🌐',lines:[['Никита','Физра прошла? Даня опять последний?'],['Василиса','Не последний! Он обогнал Артёма М., когда тот завязывал шнурок.'],['Стеша','Это не считается 😂']],
+  opts:[['Главное — участие!',[['Никита','Классика. Молодец.'],['Василиса','Настоящий спортсмен 🏅']],0],['Я берёг силы для алгебры.',[['Никита','Ты гений, не иначе'],['Арина','Силы закончились на старте!']],0],['Бежал как ветер. Просто ветер был встречный.',[['Никита','ХАХА, это надо запомнить!'],['Стеша','В цитатник!']],-1]]},
+ {title:'Чат с Никитой 🌐',lines:[['Никита','ХИМИЯ?! Я в шоке. Там хоть ничего не взорвалось?'],['Арина','Почти. Даня смотрел на колбу слишком пристально.'],['Лера','Борис Игоревич уже спрятал спички 😂']],
+  opts:[['Всё под контролем, я профессионал.',[['Никита','Профессионал по взрывам 😎'],['Лера','Огнетушитель на месте!']],0],['Колба сама пузырилась!',[['Арина','Конечно, сама.'],['Никита','Даня, держись!']],1],['Никита, будь на связи — я в панике!',[['Никита','Я на связи! Пиши что угодно.'],['Стеша','Даня без тебя пропадёт']],-1]]},
+ {title:'Чат с Никитой 🌐',lines:[['Никита','География... наконец-то перемена, да?'],['Василиса','Даня чуть не уснул на карте. Лицом на Африку.'],['Стеша','Мы сфоткали 📸']],
+  opts:[['Удалите фото, пожалуйста!',[['Стеша','Подумаем...'],['Никита','Не удаляйте, это шедевр 😂']],1],['Я изучал рельеф. Носом.',[['Никита','🤣🤣🤣'],['Лера','Лучшая отмазка дня!']],-1],['Отправь мне фото, я повешу на стену.',[['Стеша','Лови!'],['Никита','Даня красавчик, не сдаётся)']],0]]},
+ {title:'Чат с Никитой 🌐',lines:[['Никита','Даня, последний урок будет. Алгебра! Ты справишься!'],['Арина','Наталья Александровна уже ждёт Даню с красной ручкой.'],['Лера','Ставки принимаются 🎲']],
+  opts:[['Справлюсь. Я решил готовиться... сейчас.',[['Никита','Лучше поздно, чем никогда!'],['Арина','Удачи, тебе пригодится.']],0],['Я на неё не в обиде. Она крутая.',[['Никита','Она строгая, но честная. Уважаю.'],['Лера','Даня повзрослел!']],-1],['Пожелайте мне чуда.',[['Стеша','Чудо — 2 минуты! Держи кулачки 🤞'],['Никита','Верим в тебя!']],0]]}
+];
+
+const CHATS2=[null,
+ {title:'Чат «Девчонки 💬»',lines:[['Лера','Даня, мы тебя добавили. Не пугайся.'],['Арина','Тут мы обсуждаем всё важное: еду, оценки и тебя.'],['Василиса','В основном тебя 😂']],
+  opts:[['Польщён. Что обсуждаете сегодня?',[['Стеша','Как ты утром бежал в школу без шапки.'],['Лера','Мы волновались!']],0],['Выйду из чата.',[['Арина','Не выйдешь, ты наш!'],['Лера','Мы тебя вернём.']],1],['Могу рассказать, как проспал.',[['Василиса','Рассказывай!'],['Лера','Это будет хит.']],-1]]},
+ {title:'Чат «Девчонки 💬»',lines:[['Стеша','Кто заметил, как Даня сказал «cat»?'],['Арина','Я записала. Это легенда.'],['Лера','Даня, исправляйся!']],
+  opts:[['Я просто хотел вас развеселить.',[['Арина','Получилось!'],['Лера','Мы оценили 👏']],0],['Cat. Кот. Всё, выучил.',[['Стеша','Другое дело!'],['Василиса','Молодец!']],-1],['Не помню такого.',[['Лера','Видео есть 😏'],['Арина','Запись сохранена']],1]]},
+ {title:'Чат «Девчонки 💬»',lines:[['Василиса','Физра: Даня бегает как вдохновлённая черепаха.'],['Лера','Но с душой!'],['Арина','Мы болели за него. Тихо.']],
+  opts:[['Я слышал! Спасибо.',[['Лера','Мы не слышали, что ты слышал 😂'],['Стеша','Рады, что поддержали']],-1],['Черепахи долго живут.',[['Василиса','Философ!'],['Арина','В цитатник.']],0],['В следующий раз обгоню всех!',[['Лера','Ставим пирожок!'],['Арина','Принято']],0]]},
+ {title:'Чат «Девчонки 💬»',lines:[['Арина','Химия. Лера, ты видела его лицо?'],['Лера','Он смотрел на колбу как на экзамен.'],['Стеша','Даня, ты хоть не отравился?']],
+  opts:[['Всё нормально. Просто пахло странно.',[['Стеша','Это химия, Даня.'],['Арина','Не нюхай!']],0],['Я чуть не стал учёным.',[['Лера','Почти!'],['Василиса','Нобелевку отложим']],-1],['Это вы виноваты, отвлекали.',[['Арина','Мы?! Мы святые!'],['Лера','Даня, ты неправ.']],1]]},
+ {title:'Чат «Девчонки 💬»',lines:[['Лера','География — это боль.'],['Василиса','Согласна. Даня, как ты вообще выжил?'],['Арина','Он спал. Африка вся в слюнях.']],
+  opts:[['Я не спал, я медитировал.',[['Лера','Йог Даня 🧘'],['Стеша','Принято!']],-1],['Не было слюней!',[['Арина','Было.'],['Василиса','Есть фото.']],1],['Все ненавидим географию, держимся вместе.',[['Лера','Вместе! ✊'],['Стеша','Даня, ты наш человек']],-1]]},
+ {title:'Чат «Девчонки 💬»',lines:[['Стеша','Последний урок. После него — снежки?'],['Арина','Мальчики проиграют.'],['Лера','Даня, ты в какой команде?']],
+  opts:[['В мальчишеской. Но буду играть честно.',[['Арина','Честно мы тебя победим!'],['Стеша','Принимаем вызов']],0],['Я перебегу к вам.',[['Лера','Предатель 😂'],['Василиса','Берём!']],1],['Нам ещё алгебру пережить.',[['Стеша','Точно. Удачи!'],['Лера','Жми кулаки']],-1]]}
+];
+function FINC(){const f=G.fight||0;return{title:'Чат с Никитой 🌐 · вечер',
+ lines:()=>[['Никита','ДАНЯ!! Девчонки скинули видео снежков 😂'],f==2?['Никита','Ты в снежках крутой! Серьёзно!']:f==1?['Никита','Ничья? Нормально, ровно, как надо.']:['Никита','Ты сдался?? Ничего, зато весело!'],['Стеша',f==2?'Он нас обыграл... позор нам.':'Это был лучший день. Серьёзно.'],['Лера','Даня, а ты вообще молодец сегодня.']],
+ opts:[['Никита, завтра напишешь мне ещё?',[['Никита','Конечно! Я всегда на связи, герой дня.'],['Стеша','И мы тоже 🙂']],-1],['Расскажу всё завтра. Это была эпопея.',[['Никита','Жду с нетерпением!'],['Арина','Эпопея с падениями 😂']],0],['Видео удалите!',[['Лера','Нет))'],['Арина','Уже в сториз']],1]]};}
+// ================= СОБЫТИЯ НА ПЕРЕМЕНАХ =================
+const EVT=[null,
+ ()=>dialog([['Дежурная','Даня! Почему ты несёшься по коридору?!'],ask('Даня','(Срочно придумать ответ.)',[['Извините, больше не буду.',()=>dialog([['Дежурная','Иди шагом. И хорошо, что честно.']])],['Это спортивная ходьба!',()=>{shame();dialog([['Дежурная','Спортивная ходьба — на физкультуре. Дневник на стол!'],['Даня','(Дневника-то нет...)']]);}],['Я бегу за булочкой!',()=>dialog([['Дежурная','Булочки не убегут. Но иди шагом.']])]])]),
+ ()=>dialog([['Тётя Валя','Осторожно, пол мокрый! Я только помыла.'],ask('Даня','(Скользкий пол...)',[['Спасибо, обойду!',()=>{shame(-1);dialog([['Тётя Валя','Вот умница. Не то что некоторые.']]);}],['Я умею скользить!',()=>{shame();dialog([['Даня','Ааай!'],['Тётя Валя','Умеешь. Теперь умей вытирать!']]);}]])]),
+ ()=>dialog([['Динамик','Ученик Даня! Срочно зайдите в кабинет директора...'],['Даня','Я ничего не делал!!'],['Динамик','...шутка. Проверка связи. Даня, вдохни.'],['Даня','(Спасибо. Сердце упало в кроссовки.)']]),
+ ()=>dialog([['Вера Г.','Ой! Тетради рассыпались!'],ask('Даня','(Рядом никого...)',[['Помочь собрать',()=>{shame(-1);dialog([['Вера Г.','Спасибо, Даня! Ты не такой уж и неудачник.']]);}],['Пройти мимо',()=>{shame();dialog([['Вера Г.','Даня, ну хотя бы мог поднять одну!']]);}],['Помочь... и уронить ещё одну стопку',()=>{shame();dialog([['Вера Г.','ДАНЯ!'],['Даня','Я хотел как лучше!']]);}]])]),
+ ()=>dialog([['Даня','Ого! На полу лежит 50 рублей. Рядом никого.'],ask('Даня','(Совесть против булочки.)',[['Отнести в учительскую',()=>{shame(-1);dialog([['Учитель','Спасибо! Хозяин найдётся. Ты честный парень.']]);}],['Оставить на булочку',()=>dialog([['Даня','(Булочка будет вкусной. Но немного неловко...)']])]])]),
+ ()=>dialog([['Андрей','Даня, ты домашку по алгебре делал?'],ask('Даня','(Нет.)',[['Нет... А ты?',()=>dialog([['Андрей','Я у Артёма списал. Так что ты не один.']])],['Конечно! Всю, до последней строчки!',()=>{shame();dialog([['Андрей','Тогда дай списать! Шутка. Наверное.']]);}],['Не успел. Но я всё понял!',()=>dialog([['Андрей','Мечтай. Удачи на алгебре!']])]])])
+];
+// ================= НАКЛЕЙКИ =================
+const STK=[[4,7],[19,5],[35,6],[41,4],[30,11],[6,12],[5,21],[18,19],[30,19],[39,19]];
+function drawCat(px,py,o,fr,t){const x=Math.round(px)+3,y=Math.round(py)+16,OL='#14141f',L=o.dir=='left',sw=Math.floor(t/320)%2;
+ rect('rgba(0,0,0,.2)',x-1,y-3,12,3);
+ rect(OL,L?x+1:x,y-9,10,7);rect('#e8883a',L?x+2:x+1,y-8,8,5);rect('#f4b070',L?x+3:x+2,y-6,6,2);rect('#b8641e',L?x+3:x+2,y-8,2,1);rect('#b8641e',L?x+7:x+6,y-8,2,1);
+ rect(OL,L?x+1:x+8,y-3,3,3);rect(OL,L?x+6:x+3,y-3,3,3);rect('#e8883a',L?x+2:x+9,y-2,1,2);rect('#e8883a',L?x+7:x+4,y-2,1,2);
+ const hx=L?x-3:x+7;
+ rect(OL,hx,y-13,7,7);rect('#e8883a',hx+1,y-12,5,5);rect(OL,hx,y-15,2,3);rect(OL,hx+5,y-15,2,3);rect('#f08080',hx+1,y-14,1,1);rect('#f08080',hx+5,y-14,1,1);
+ rect('#222',hx+2,y-10,1,1);rect('#222',hx+4,y-10,1,1);rect('#f4b0a0',hx+3,y-8,1,1);
+ const tx=L?x+10:x-3;rect(OL,tx,y-12-sw,3,7);rect('#e8883a',tx+1,y-11-sw,1,5);}
+
+// ================= ПЕРСОНАЖИ-РАЗГОВОРЫ =================
+const GJ={
+ stesha:['Даня, ты сегодня уже падал? Нет? Ещё успеешь.','Мы тут обсуждаем, кто опоздает на следующий урок. Ставим на тебя.','Даня, у тебя капюшон на левом глазу. Нет, я не помогу.','Тише, мы Никите отвечаем... про тебя.','Знаешь, почему Никита тебя любит? Ты его смешишь.'],
+ vasilisa:['Даня, у тебя в волосах снег. Или это перхоть? Шучу.','Ты как кот: всегда приземляешься на лапы. Только не сегодня.','Спорим, ты ещё не завтракал? Я вижу.','Шшш, он набирает... (смотрит на Даню и хихикает)'],
+ arina:['Даня, ты бегаешь по школе, как на пожаре. Дым только у тебя в голове.','Лера, смотри, Даня идёт. Прячь телефон!','Мы вечно с Никитой переписываемся. Но про тебя — особенно.'],
+ lera:['Даня-неудачник идёт! Шутка. Наверное.','Никита сказал: «Передайте Дане, что он молодец». Это я придумала. Или нет.','Даня, а у тебя когда-нибудь был нормальный день?','Никита передаёт привет, Даня.']};
+const TALK={
+anyaV(o){
+ if(G.nb)return dialog([['Аня В.',G.mode=='break'&&G.brk==6?'Ты справишься. Только не шути на алгебре.':'Тетрадь у тебя. Пиши аккуратно.']]);
+ dialog([['Аня В.','Даня? Тетради нет? У меня есть запасная. Но сначала ответь на вопрос.'],
+  ask('Аня В.','Сколько будет 7×8?',[
+   ['54',()=>{shame();dialog([['Аня В.','Нет. Даня, ну пожалуйста.'],['Даня','(Я же знал... почти.)']],()=>TALK.anyaV(o));}],
+   ['56',()=>dialog([['Аня В.','Верно! Держи тетрадь.']].concat(got('nb','Получил тетрадь! Уже что-то.')))],
+   ['Можно калькулятор?',()=>{shame();dialog([['Аня В.','Он в телефоне. Который ты тоже забыл?'],['Даня','...Да.']],()=>TALK.anyaV(o));}]
+  ])]);},
+artemM:o=>dialog(war?cyc(o,['Не мешай! У нас снежный бой!','Держись, Даня, на тебя охота!']):cyc(o,['Ладно, пошли греться.','Вчера было сложно. Но мы выжили.'])),
+zhenya:o=>dialog(war?cyc(o,['Я не метаюсь! Я просто тренируюсь!','Тактика: не ходить на уроки, кидаться снегом.']):cyc(o,['У меня ничего нет, даже ручки. Это тактика.','Я на уроках просто сижу. Это тоже искусство.'])),
+vadim:o=>(!war&&G.mode=='break'&&G.brk==6&&!G.cheatDone)?dialog([['Вадим','Даня, держи шпаргалку по алгебре. Я по-дружески.'],ask('Даня','Взять шпаргалку?',[['Взять',()=>{G.cheat=1;G.cheatDone=1;dialog([['Вадим','Суй в рукав. Только не свети.']]);}],['Нет, я сам',()=>{G.cheatDone=1;ach('honest');dialog([['Вадим','Эх, ты честный. Ну ладно, уважаю.']]);}]])]):dialog(war?cyc(o,['Снайпер на позиции!','Двойки — моя специализация, снежки тоже.']):cyc(o,['Я Вадим. Двойки — моя специализация.','Ты тоже без учебника? Мы теперь команда.'])),
+milena:o=>dialog(cyc(o,['Даня?! Опять бежишь как на пожар?','Вера Э. в библиотеке всегда с запасной ручкой. Иди к ней.'])),
+anyaI:o=>dialog(cyc(o,['Милена, смотри, Даня пришёл. Опять.','Слава с Димой сидят в информатике. Странные, но добрые. Наверное.','Осторожно, пол мокрый. Хотя ты всё равно упадёшь.'])),
+vika(o){
+ if(G.vikaFollow)return dialog([['Вика','Веди меня в столовую. Я за тобой.']]);
+ if(G.vika==2)return dialog(cyc(o,['Спасибо тебе! Теперь я знаю, где что.','Даня, ты хороший. Хоть и бегаешь как на пожаре.']));
+ if(war)return dialog([['Вика','Осторожно, снежки!']]);
+ dialog([['Вика','Даня! Я новенькая и снова потерялась. Подскажешь, где столовая?'],
+  ask('Даня','(Шанс показаться крутым.)',[
+   ['Пойдём, провожу!',()=>{G.vikaFollow=1;trail=[];dialog([['Вика','Спасибо! Иду за тобой.'],['Даня','(Только бы самому не заблудиться.)']]);}],
+   ['Не знаю, я сам опаздываю...',()=>{shame();dialog([['Вика','Ладно... Если передумаешь, я здесь.']]);}]
+  ])]);},
+slava(o){
+ if(G.book)return dialog([['Слава','Учебник у тебя. Теперь ты один из нас. Шутка.']]);
+ dialog([['Слава','У нас с Димой есть учебник. Отдадим, если отгадаешь загадку.'],
+  ask('Слава','Что принадлежит тебе, но другие используют его чаще, чем ты?',[
+   ['Имя',()=>dialog([['Слава','Верно. Жуть.'],['Дима','Держи.']].concat(got('book','Получил учебник! Ребята странные, но выручили.')))],
+   ['Портфель',()=>{shame();dialog([['Дима','Нет. Портфель у тебя вообще дома.'],['Даня','Откуда ты знаешь?!']],()=>TALK.slava(o));}],
+   ['Кошелёк',()=>{shame();dialog([['Слава','Нет. Твой кошелёк пуст, сочувствую.']],()=>TALK.slava(o));}]
+  ])]);},
+dima:o=>dialog(cyc(o,['Слава странный. Я тоже. Но Слава — больше.','Мы с Славой знаем про химию больше, чем химик. Это пугает.'])),
+veraE(o){
+ if(G.pen)return dialog([['Вера Э.','Ручка у тебя? Береги. Она у меня самая любимая.']]);
+ dialog([['Вера Э.','Даня? Ручка нужна? У меня запасная. Но сначала вопрос.'],
+  ask('Вера Э.','Кто написал «Евгения Онегина»?',[
+   ['Пушкин',()=>dialog([['Вера Э.','Умница! Держи ручку.']].concat(got('pen','Получил ручку! Синяя, красивая.')))],
+   ['Лермонтов',()=>{shame();dialog([['Вера Г.','Вера, не давай ему ручку, пока не поймёт.']],()=>TALK.veraE(o));}],
+   ['Евгений Онегин?',()=>{shame();dialog([['Вера Э.','Это герой. Автор — другой. Подумай.']],()=>TALK.veraE(o));}]
+  ])]);},
+veraG:o=>dialog(cyc(o,['Мы с Верой готовились всю неделю.','Даня, ты хотя бы расписание смотришь?'])),
+cat:o=>{if(!G.catPet){G.catPet=1;ach('cat');shame(-1);return dialog([['Даня','Кот! Привет, красавец.'],['Барсик','Мурр... (Барсик потёрся о кроссовок.)'],['Даня','(Стало легче. Позор −1.)']]);}
+ return dialog(cyc(o,['Мяу!','(Барсик мурлычет и щурится.)','(Барсик делает вид, что тебя нет. Но не уходит.)','Мррр. Мяу-мяу. (Перевод: ты неудачник, но добрый.)']));},
+stesha:o=>{
+ if(G.mode=='break'&&G.brk>=1&&G.brk<=6&&!G.chatDone[G.brk])return dialog([['Стеша','Даня, иди сюда! Никита пишет в чат, ответь сам.'],['Даня','(Никита — их друг из интернета. Они никогда не виделись, но в чате он свой.)']],()=>startMG(Chat(CHATS[G.brk]),()=>{G.chatDone[G.brk]=1;G.nchat++;if(G.nchat>=4)ach('chat');}));
+ return dialog(cyc(o,GJ.stesha));},
+vasilisa:o=>dialog(cyc(o,GJ.vasilisa.concat(G.brk>0?[NIK[Math.min(6,G.brk)]]:[]))),
+arina(o){
+ if(!G.bet&&!G.betNo)return dialog([['Арина','Даня! Спорим, ты сегодня не получишь ни одной пятёрки?'],ask('Даня','(Опять они...)',[
+  ['Спорим! Я докажу!',()=>{G.bet=1;dialog([['Арина','Ха! Шоколадка с тебя, если проиграешь. С нас — если выиграешь.'],['Лера','Мы свидетели!']]);}],
+  ['Нет, не буду.',()=>{G.betNo=1;dialog([['Арина','Трус! Хотя... разумно.']]);}]])]);
+ dialog(cyc(o,GJ.arina.concat(G.bet?['Помни про наш спор!']:[])));},
+lera(o){
+ if(G.truth&&G.mode=='break'&&G.brk>=1&&G.brk<=6&&!G.chat2[G.brk])return dialog([['Лера','Даня, мы тебя в наш чат добавили. Смотри!']],()=>startMG(Chat(CHATS2[G.brk]),()=>{G.chat2[G.brk]=1;G.nchat++;G.nch2=(G.nch2||0)+1;if(G.nchat>=4)ach('chat');if(G.nch2>=4)ach('girls');}));
+ if(!G.truth)return dialog([['Лера','Даня! Хочешь сыграть в «правду или действие»?'],ask('Даня','(Подвох ведь точно есть.)',[
+  ['Правда',()=>{G.truth=1;dialog([['Лера','Правда: кто тебе нравится в этой школе?'],ask('Даня','(Паника.)',[
+    ['Моя кровать. Там тепло.',()=>dialog([['Девочки','Ха-ха-ха! Ты безнадёжен!'],['Стеша','Это лучший ответ дня.']])],
+    ['Эээ... не скажу.',()=>{shame();dialog([['Лера','Значит, есть кто-то! Никите напишем.'],['Даня','Не пишите!']]);}],
+    ['Никита!',()=>{shame();dialog([['Лера','Ему передадим! Он будет рад.'],['Даня','Я пошутил!']]);}]])]);}],
+  ['Действие',()=>{G.truth=1;dialog([['Лера','Действие: станцуй для нас!']],()=>startMG(Simon({dance:1,rounds:3,title:'Танец для девочек'}),sc=>{if(sc>=3){ach('dance');shame(-1);dialog([['Арина','Вау! Даня умеет двигаться!'],['Стеша','Запишем на видео... Никите отправим.'],['Даня','Позор −1. Или это слава?']]);}else dialog([['Василиса','Ха-ха! Это было... смело.'],['Лера','Не расстраивайся. Мы засняли.']]);}));}],
+  ['Не сейчас',()=>dialog([['Лера','Ну и ладно. Потом поиграем.']])]])]);
+ dialog(cyc(o,GJ.lera));},
+dasha:o=>dialog(cyc(o,['Я забыла, какой сегодня день недели. И что?','Домашка? Это что-то съедобное?'])),
+tasya:o=>dialog(cyc(o,['Даня, у тебя вид человека, которого ждёт неприятность.','Я лучше посплю. А ты беги.'])),
+kirill:o=>dialog(cyc(o,['В столовой тепло. Поэтому мы тут.','Если узнаешь расписание, скажи.'])),
+vlad(o){
+ if(G.diary)return dialog([['Влад','Дневник у тебя. Ладно, извини, что дразнил.']]);
+ if(G.allies.size<2)return dialog([['Влад','О, Даня-неудачник! Ищешь дневник? Он у меня. Попробуй отними!'],['Даня','(Один я не справлюсь. Надо найти друзей. В зале рядом: Андрей, Артём, Миша, Гоша.)']]);
+ dialog([['Влад','Что, Даня, пришёл с группой поддержки?'],
+  ask('Даня','(Ребята рядом. Можно говорить смело.)',[
+   ['Отдай дневник, а то... я маме скажу!',()=>{shame();dialog([['Влад','Ха-ха-ха! Маме! Ладно, шути дальше.']],()=>TALK.vlad(o));}],
+   ['Влад, верни, пожалуйста. Он мне нужен.',()=>{ach('brave');dialog([['Влад','Ладно... Ты хотя бы вежливо попросил.'],['Влад','Извини. Держи дневник.']].concat(got('diary','Получил дневник! Влад оказался не таким уж злым.')));}]
+  ])]);},
+misha(o){
+ if(G.glove&&!G.mishaGlove){G.mishaGlove=1;G.allies.add('misha');ach('mishaGlove');beep(900,.1);return dialog([['Даня','Миша, это твоя перчатка?'],['Миша','Моя! Я её весь день ищу. Спасибо, Даня. Я за тебя горой.']]);}
+ G.allies.add('misha');dialog([[o.n,'Если что, мы рядом. Скажи Владу твёрдо, но без драки.']]);}
+};
+['andrey','artemI','gosha'].forEach(id=>{const L={
+ andrey:'О, Даня! Два блондина в одном коридоре — это уже сила. Влад не страшен, мы рядом.',
+ artemI:'Влад пристаёт? Спокойно, Даня. Мы с тобой.',
+ gosha:'Даня, ты не один. Мы стоим за тобой.'}[id];
+ TALK[id]=o=>{G.allies.add(id);dialog([[o.n,L]]);};
+});
+
+const OLD={};['gosha','misha','andrey','artemI'].forEach(id=>OLD[id]=TALK[id]);
+function boyGame(id,line,mk,okLine,badLine,aid){
+ TALK[id]=o=>{
+  if(G.mode!='break'||(id=='misha'&&G.glove&&!G.mishaGlove))return OLD[id](o);
+  G.allies.add(id);
+  dialog([[o.n,line],ask('Даня','Сыграть?',[['Давай!',()=>startMG(mk(),sc=>{G.bs-=12;const ok=sc>=1;if(ok&&!unlocked.has(aid)){ach(aid);shame(-1);dialog([[o.n,okLine],['Даня','Позор −1.']]);}else dialog([[o.n,ok?okLine:badLine]]);})],['Не сейчас',()=>dialog([[o.n,'Ладно, потом.']])]])]);};
+}
+boyGame('gosha','Даня! Давай на руках? Армрестлинг!',()=>Arm(),'Ого! Ты сильнее, чем кажешься.','Ничего, тренируйся. Завтра реванш.','arm');
+boyGame('misha','Даня, сыграем в камень-ножницы-бумагу? До двух побед.',()=>RPS(),'Эх, обыграл! Уважаю.','Ха! Я Миша, я непобедим. Почти.','rps');
+boyGame('artemI','Даня! Пенальти? Я на воротах, ты бьёшь. Три гола из пяти — и ты крут.',()=>Pen(),'Три гола! Ты крут. Серьёзно.','Не вышло. Тренируйся — реванш будет.','pen');
+boyGame('andrey','Блондин к блондину: я загадал число от 1 до 10. Угадаешь за три попытки?',()=>Guess(),'Угадал! Ты умный.','Не угадал. Это было число семь. Или три.','guess');
+
+TALK.misha=o=>{
+ if(G.mode!='break'||(G.glove&&!G.mishaGlove))return OLD.misha(o);
+ G.allies.add('misha');
+ const res=(aid,okL,badL)=>sc=>{G.bs-=12;const ok=sc>=1;if(ok&&!unlocked.has(aid)){ach(aid);shame(-1);dialog([['Миша',okL],['Даня','Позор −1.']]);}else dialog([['Миша',ok?'Опять выиграл! Ты в форме.':badL]]);};
+ dialog([['Миша','Даня! Сумо или камень-ножницы-бумага? Выбирай.'],ask('Даня','(Миша выглядит накачанным.)',[
+  ['Сумо!',()=>startMG(Sumo(),res('sumo','Ты меня вытолкнул?! Невероятно. Уважаю.','Ха! Я Миша, на дохё я непобедим. Приходи ещё.'))],
+  ['Камень-ножницы-бумага',()=>startMG(RPS(),res('rps','Эх, обыграл! Уважаю.','Ха! Я Миша, я непобедим. Почти.'))],
+  ['Не сейчас',()=>dialog([['Миша','Ладно, потом.']])]])]);};
+function girlGame(id,cond,line,mk,okLine,badLine,aid){const prev=TALK[id];
+ TALK[id]=o=>{
+  if(G.mode!='break'||G.brk<1||G.brk>6||G.gg[id+G.brk]||!cond())return prev(o);
+  dialog([[o.n,line],ask('Даня','Сыграть?',[['Давай!',()=>{G.gg[id+G.brk]=1;startMG(mk(),sc=>{G.bs-=10;const ok=sc>=1;
+    if(ok){G.ggw.add(id);if(!unlocked.has(aid)){ach(aid);shame(-1);}if(G.ggw.size>=4)ach('girlg');dialog([[o.n,okLine]]);}else dialog([[o.n,badLine]]);});}],
+   ['Просто поболтать',()=>prev(o)]])]);};}
+girlGame('stesha',()=>G.chatDone[G.brk],'Даня, селфи-челлендж! Мы будем выглядывать, а ты лови кадр. Шесть фото — и ты фотограф года.',()=>Selfie(),'Шесть кадров! Ладно, ты фотограф. Выложу в сториз.','Только три кадра. Размытые. Но мы тебя всё равно любим.','selfie');
+girlGame('lera',()=>G.truth&&G.chat2[G.brk],'Даня, правда или ложь про школу и не только! Восемь вопросов, нужно шесть верных.',()=>Facts(),'Ого, умник! Никому не скажу. Ладно, скажу.','Ой, Даня... Учебники ещё никто не отменял.','facts');
+girlGame('arina',()=>G.bet||G.betNo,'Крестики-нолики, Даня? Если выиграешь — я признаю, что ты не такой уж и неудачник.',()=>TTT(),'Ладно-ладно, ты выиграл. Считай, что тебе повезло.','Ха! Я Арина, я не проигрываю. Почти никогда.','ttt');
+girlGame('vasilisa',()=>true,'Даня, булочки в ритм! Лови такт — десять попаданий из шестнадцати, и мы друзья.',()=>Rhythm(),'Ты в ритме! Держи булочку. Мысленно.','Булочки улетели. Тренируйся, Даня.','rhythm');
+function finishDay(){
+ G.mode='after';hud();
+ const grd=G.scores.map(grade);const avg=grd.reduce((x,y)=>x+y,0)/Math.max(1,grd.length);
+ dialog([['Звонок','ДЗЫНЬ! Уроки окончены!'],['Даня','Семь уроков. Я выжил. Почти не упал.']].concat(G.bet?(G.scores.some(x=>grade(x)==5)?(ach('bet'),shame(-1),[['Арина','Ладно, ладно... ты выиграл. Держи шоколадку.'],['Лера','Мы свидетели!']]):[['Арина','Ха! Я выиграла спор. С тебя шоколадка, Даня.']]):[]),()=>afterSchool(avg));
+}
+function afterSchool(avg){
+ fadeA=1;
+ startMG(Cut('gate'),()=>{
+  startMG(SnowFight(),res=>{
+   G.fight=res;if(res==2)ach('fight');
+   const l=res==2?[['Стеша','Ладно, ладно, мы сдаёмся! Даня — снайпер.'],['Арина','Ну... снежки были классные. Реванш завтра!']]:res==1?[['Арина','Ничья! Мальчики и девочки равны.'],['Миша','Сыграем завтра ещё раз!']]:[['Лера','Ха! Даня сдался. Видео уже в чате.'],['Даня','Я не сдался! Я тактически отступил.']];
+   dialog(l,()=>startMG(Cut('home'),()=>{ach('home');dialog([['Даня','(Телефон пикнул. Это общий чат.)']],()=>startMG(Chat(FINC()),()=>{G.nchat++;if(G.nchat>=4)ach('chat');dialog([['Даня','(Лучший день... почти. Зато с друзьями.)']],()=>ending(avg));}));}));
+  });
+ });
+ dialog([['Артём И.','Даня! Алгебра позади. Пойдём домой вместе? Мы всей компанией.'],['Стеша','И мы тоже идём. Только, Даня, без падений.'],['Лера','Мы уже написали Никите в чат, что ты идёшь с нами.'],['Даня','(Впервые за день кто-то зовёт меня с собой.) Конечно!'],['Миша','По пути играем в снежки! Мальчики против девочек!'],['Арина','Ха, вы проиграете!']],()=>finishMG(0));
+}
+function ending(avg){
+ if(G.shame==0)ach('perfect');
+ if(G.talked.size>=N.length-1)ach('chatty');
+ const s=G.shame;let t,r;
+ if(avg>=4.2&&s<=3){t='ЛУЧШИЙ ДЕНЬ ДАНИ';r='Ты показал отличные результаты на уроках!';}
+ else if(avg>=3.3){t='ОБЫЧНЫЙ ДЕНЬ ДАНИ';r='Не отличник, но и не двоечник. Нормальный день.';}
+ else{t='ЛЕГЕНДА НЕУДАЧ';r='Даня снова всех удивил. Зато с достоинством.';}
+ const st=Math.max(1,Math.min(5,Math.round(1+(avg-2)*.9+(G.stk.size>=5?.5:0)+(G.nchat>=6?.5:0)-(s>6?1:s>3?.5:0))));
+ if(st>=5&&G.stk.size>=10)ach('top');
+ $('et').textContent=t+'  '+'★'.repeat(st)+'☆'.repeat(5-st);
+ const rows=SUBJ.map((n,i)=>n+' — '+grade(G.scores[i]||0)).join('<br>');
+ $('ex').innerHTML=r+'<br>Позор: '+s+'. Поговорил с '+[...G.talked].filter(k=>k!='cat').length+' из '+(N.length-1)+' ребят.<br>Наклейки: '+G.stk.size+'/10 · Чаты: '+G.nchat+'<br>Снежки: '+['поражение','ничья','победа!'][G.fight||0]+'<br>'+rows;
+ $('ach').innerHTML='Достижения ('+unlocked.size+'/'+Object.keys(ACH).length+'):<br>'+(unlocked.size?[...unlocked].map(k=>'🏆 '+ACH[k]).join('<br>'):'пока ни одного');
+ try{const bs=localStorage.getItem('danya_best');if(bs===null||s<+bs)localStorage.setItem('danya_best',s);}catch(e){}showBest();
+ $('end').style.display='flex';
+}
+function hintText(){
+ if(G.mode=='intro'||war&&P.y>=24)return 'Во дворе снежки. Бегу к двери школы (вверху по дорожке)!';
+ const miss=[];if(!G.pen)miss.push('ручка (Вера Э., библиотека)');if(!G.nb)miss.push('тетрадь (Аня В., класс)');if(!G.book)miss.push('учебник (Слава и Дима, информатика)');if(!G.diary)miss.push(G.vladHas?'дневник (Влад, спортзал; нужны друзья)':'дневник (Влад)');
+ const g='На перемене можно играть: булочки у раздачи в столовой, кольцо в спортзале, вешалки в гардеробе, компьютеры в информатике, снеговик во дворе.';
+ return (miss.length?'Ещё нужно: '+miss.join(', ')+'. ':'Все вещи у меня. ')+g+' Ищи ⭐ наклейки, погладь кота Барсика в коридоре, а Стеша на перемене покажет чат с Никитой.';
+}
+
+// ================= ВВОД =================
+const DX={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+let held=null;
+const npcAt=(x,y)=>N.find(o=>o.x==x&&o.y==y);
+const ov=()=>$('title').style.display!=='none'||$('end').style.display==='flex'||$('menu').style.display==='flex';
+function blocked(x,y){if(x<0||y<0||x>=W||y>=H)return true;if(SOLID.includes(M[y][x]))return true;return !!npcAt(x,y);}
+function tryStep(d){P.dir=d;const [dx,dy]=DX[d];if(!blocked(P.x+dx,P.y+dy)){trail.unshift([P.x,P.y]);if(trail.length>6)trail.pop();P.x+=dx;P.y+=dy;mv=true;}}
+function inRoom(z){return zone(P.x,P.y)==z;}
+function onStep(){
+ steps++;
+ if(G.mode=='break'){G.bs--;if(G.bs<=0){held=null;return nextLesson();}}
+ hud();
+ if(G.vikaFollow){const v=byId.vika,t=trail[1];if(t){v.x=t[0];v.y=t[1];}
+  if(inRoom('canteen')){G.vikaFollow=0;G.vika=2;v.x=6;v.y=16;v.hx=6;v.hy=16;shame(-1);ach('vika');held=null;return dialog([['Вика','Столовая! Спасибо, Даня! Вот, держи шоколадку.'],['Даня','Позор немного смягчился (−1). Вкусно.']]);}}
+ if(G.mode=='break'&&!G.girlsIntro&&inRoom('canteen')){G.girlsIntro=1;held=null;return dialog([['Стеша','Смотрите, кто пришёл! Даня!'],['Лера','Даня, мы тут заключаем пари: сколько раз ты сегодня упадёшь.'],['Даня','(Они всегда так. Привыкаю.)'],['Василиса','Не обижайся, мы тебя любим. Как кота.']]);}
+ {const si=STK.findIndex(([x,y],i)=>x==P.x&&y==P.y&&!G.stk.has(i));
+  if(si>=0){G.stk.add(si);$('ns').textContent=G.stk.size;sfx('stk');toast={t:'⭐ Наклейка '+G.stk.size+'/10',until:performance.now()+1600};if(G.stk.size>=10)ach('stickers');}}
+ if(G.mode=='break'&&G.bs>0&&G.bs<=88&&G.brk>=1&&G.brk<=6&&!G.evt[G.brk]&&!dlg&&!MG){G.evt[G.brk]=1;G.nevt++;held=null;if(G.nevt>=6)setTimeout(()=>ach('events'),2500);return EVT[G.brk]();}
+ if(P.y>=24){fp.push([P.x*T+8,P.y*T+13]);if(fp.length>160)fp.shift();}
+ if(war&&P.y<=22){war=false;snowballs=[];held=null;
+  return dialog([['Даня','Ф-фух, внутри безопасно. Снежки сюда не залетят.'],['Звонок','ДЗЫНЬ! Первый урок — Биология!']],()=>startLesson(0));}
+ const p=PUD.find(q=>q.x==P.x&&q.y==P.y&&!q.done);
+ if(p){p.done=1;shame();held=null;if(PUD.every(q=>q.done))ach('slip');return dialog([['Даня','Ааай! Мокрый пол!'],['Даня','(Упал. Хорошо, что никто не видел.)'],p.who]);}
+ if(G.mode=='intro'&&!G.bell&&steps>=320){G.bell=1;shame();ach('late');held=null;hud();return dialog([['Звонок','ДЗЫНЬ!'],['Даня','Звонок! Я опоздал!']]);}
+ if(pend){pend=false;act();}
+}
+function act(){
+ if(ov())return;
+ if(dlg){advance();return;}
+ if(MG){MG.idle=0;MG.act&&MG.act();return;}
+ if(G.mode!='intro'&&G.mode!='break')return;
+ if(mv){pend=true;return;}
+ const [dx,dy]=DX[P.dir],tx=P.x+dx,ty=P.y+dy;
+ let o=npcAt(tx,ty);
+ if(o){o.dir={up:'down',down:'up',left:'right',right:'left'}[P.dir];G.talked.add(o.id);beep(600,.05);return TALK[o.id](o);}
+ const ob=OBJ.find(q=>q.x==tx&&q.y==ty);
+ if(ob){beep(500,.05);return ob.fn();}
+ if(tx>=0&&ty>=0&&tx<W&&ty<H){const c=M[ty][tx];
+  if(G.mode=='break'&&TILEBG[c]){beep(520,.05);return playBG(TILEBG[c]);}
+  const s=furnText(c);if(s&&SOLID.includes(c)){beep(420,.05);return dialog([['Даня',s]]);}}
+ o=N.find(q=>Math.abs(q.x-P.x)+Math.abs(q.y-P.y)==1);
+ if(o){o.dir=o.x<P.x?'right':o.x>P.x?'left':o.y<P.y?'down':'up';G.talked.add(o.id);beep(600,.05);TALK[o.id](o);}
+}
+function pressDir(d){if(MG)MG.idle=0;if(MG&&!dlg&&MG.dir)MG.dir(d);}
+document.querySelectorAll('#pad button').forEach(b=>{
+ const d=b.dataset.d;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();held=d;pressDir(d);});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(held==d)held=null;}));
+});
+$('act').addEventListener('pointerdown',e=>{e.preventDefault();act();});
+$('hintb').addEventListener('pointerdown',e=>{e.preventDefault();if(ov()||dlg||MG)return;dialog([['Даня',hintText()]]);});
+$('skipb').addEventListener('pointerdown',e=>{e.preventDefault();if(ov()||dlg||MG||G.mode!='break')return;nextLesson();});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{
+ const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'}[e.key];
+ if(m){held=m;if(!e.repeat)pressDir(m);e.preventDefault();}
+ else if(e.key==' '||e.key=='Enter'||e.key=='e'){e.preventDefault();if(!e.repeat)act();}
+ else if(e.key=='h'||e.key=='?'){if(!ov()&&!dlg&&!MG)dialog([['Даня',hintText()]]);}
+});
+addEventListener('keyup',()=>{held=null;});
+addEventListener('blur',()=>{held=null;});
+
+// ================= РИСОВАНИЕ ПЕРСОНАЖЕЙ =================
+function rect(c,x,y,w,h){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
+const SHC={};
+function shade(c,a){const k=c+a;if(SHC[k])return SHC[k];if(c[0]!='#'||c.length!=7)return c;let r=parseInt(c.substr(1,2),16),g=parseInt(c.substr(3,2),16),b=parseInt(c.substr(5,2),16);const f=v=>Math.max(0,Math.min(255,Math.round(v+a)));return SHC[k]='#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('');}
+function person(px,py,o,dir,fr,t){
+ const cx=Math.round(px)+8,fy=Math.round(py)+16,OL='#14141f',tt=t||0,p0=o.p0||0;
+ const skin=o.odd?'#e4d4d4':'#f1c9a0',skinD=o.odd?'#cdb8b8':'#dba884';
+ const hb=(!fr&&Math.floor(tt/600+p0)%2)?1:0;
+ const blink=Math.floor(tt/110+p0*37)%38==0;
+ rect('rgba(0,0,0,.14)',cx-6,fy-3,12,4);rect('rgba(0,0,0,.22)',cx-5,fy-2,10,3);
+ const sw=fr==1?1:fr==2?-1:0;const pants=o.pants||'#2b2f4a';
+ // ноги и обувь
+ rect(OL,cx-4,fy-6,4,6);rect(OL,cx,fy-6,4,6);
+ rect(pants,cx-3,fy-6+(sw>0?-1:0),2,4);rect(pants,cx+1,fy-6+(sw<0?-1:0),2,4);
+ rect(shade(pants,-14),cx-3,fy-4+(sw>0?-1:0),2,1);rect(shade(pants,-14),cx+1,fy-4+(sw<0?-1:0),2,1);
+ rect('#2a2a34',cx-4,fy-2+(sw>0?-1:0),3,2);rect('#2a2a34',cx,fy-2+(sw<0?-1:0),3,2);rect('#8a8a9a',cx-4,fy-1+(sw>0?-1:0),3,1);rect('#8a8a9a',cx,fy-1+(sw<0?-1:0),3,1);
+ // торс
+ rect(OL,cx-4,fy-13,8,8);rect(o.shirt,cx-3,fy-12,6,6);rect(shade(o.shirt,28),cx-3,fy-12,6,1);rect(shade(o.shirt,-30),cx-3,fy-7,6,1);rect(shade(o.shirt,-18),cx+2,fy-11,1,5);
+ if(dir=='left'||dir=='right'){rect(OL,cx-1,fy-12,2,6);rect(o.shirt,cx-1,fy-11,1,4);}
+ else{rect(OL,cx-5,fy-12+sw,2,6);rect(OL,cx+3,fy-12-sw,2,6);rect(o.shirt,cx-5,fy-11+sw,1,4);rect(o.shirt,cx+4,fy-11-sw,1,4);rect(skin,cx-5,fy-7+sw,1,1);rect(skin,cx+4,fy-7-sw,1,1);}
+ if(o.hood){rect('#fff',cx-1,fy-10,1,3);rect('#fff',cx+1,fy-10,1,3);rect(shade(o.shirt,-35),cx-3,fy-9,6,1);}
+ // голова
+ const hy=hb;
+ rect(OL,cx-4,fy-22+hy,8,10);
+ const hl=shade(o.hair,34),hd=shade(o.hair,-30);
+ if(dir=='up'){rect(o.hair,cx-3,fy-21+hy,6,8);rect(hl,cx-2,fy-21+hy,3,1);rect(hd,cx-3,fy-15+hy,6,2);}
+ else{
+  rect(skin,cx-3,fy-21+hy,6,8);rect(skinD,cx-3,fy-14+hy,6,1);
+  rect(o.hair,cx-3,fy-21+hy,6,3);rect(hl,cx-2,fy-21+hy,3,1);
+  if(dir=='down'){rect(o.hair,cx-3,fy-18+hy,1,2);rect(o.hair,cx+2,fy-18+hy,1,2);
+   rect(hd,cx-2,fy-18+hy,2,1);rect(hd,cx+1,fy-18+hy,2,1);
+   if(blink){rect('#222',cx-2,fy-16+hy,2,1);rect('#222',cx+1,fy-16+hy,2,1);}else{rect('#fff',cx-2,fy-17+hy,2,2);rect('#fff',cx+1,fy-17+hy,2,2);rect('#222',cx-2,fy-16+hy,1,2);rect('#222',cx+2,fy-16+hy,1,2);}
+   rect('#f0a090',cx-3,fy-15+hy,1,1);rect('#f0a090',cx+2,fy-15+hy,1,1);rect('#b0504a',cx-1,fy-14+hy,2,1);}
+  else if(dir=='left'){rect(o.hair,cx+1,fy-18+hy,2,5);rect(blink?'#222':'#222',cx-2,fy-17+hy,1,blink?1:2);rect('#d8a880',cx-4,fy-16+hy,1,1);rect(hd,cx-2,fy-19+hy,2,1);}
+  else{rect(o.hair,cx-3,fy-18+hy,2,5);rect('#222',cx+1,fy-17+hy,1,blink?1:2);rect('#d8a880',cx+3,fy-16+hy,1,1);rect(hd,cx,fy-19+hy,2,1);}
+ }
+ if(o.long){rect(o.hair,cx-4,fy-20+hy,1,10);rect(o.hair,cx+3,fy-20+hy,1,10);rect(hd,cx-4,fy-12+hy,1,2);rect(hd,cx+3,fy-12+hy,1,2);if(dir=='up')rect(o.hair,cx-3,fy-13,6,3);}
+ if(o.hood){rect(o.shirt,cx-4,fy-20+hy,1,7);rect(o.shirt,cx+3,fy-20+hy,1,7);}
+ if(o.gl&&dir!='up'){rect('#111',cx-3,fy-18+hy,3,2);rect('#111',cx,fy-18+hy,3,2);rect('#bfe8ff',cx-2,fy-17+hy,1,1);rect('#bfe8ff',cx+1,fy-17+hy,1,1);}
+ if(o.cool&&dir!='up'){rect('#000',cx-3,fy-18+hy,6,2);rect('#555',cx-3,fy-18+hy,2,1);}
+ if(o.odd){rect('#9a9ac8',cx-3,fy-14+hy,6,1);}
+ if(o.scarf){rect('#d83a3a',cx-3,fy-13,6,2);rect('#a82a2a',cx-3,fy-12,6,1);if(dir=='left')rect('#d83a3a',cx+2,fy-12,2,5);else if(dir=='right')rect('#d83a3a',cx-4,fy-12,2,5);else rect('#d83a3a',cx+1,fy-11,2,5);}
+ if(o.ph){rect('#111',cx+3,fy-9,2,3);rect('#9ad8ff',cx+3,fy-9,1,2);rect('rgba(150,220,255,.25)',cx+1,fy-11,6,5);}
+}
+// ================= ИГРОВОЙ ЦИКЛ =================
+const cam={x:0,y:0};
+function camTarget(){return [Math.max(0,Math.min(W*T-VW,rx*T+8-VW/2)),Math.max(0,Math.min(H*T-VH,ry*T+8-VH/2))];}
+const flakes=[];for(let i=0;i<70;i++)flakes.push({x:Math.random()*VW,y:Math.random()*VH,s:.3+Math.random()*.9,r:Math.random()});
+let lt=0;
+function setRes(w,h){if(cv.width!==w){cv.width=w;cv.height=h;VW=w;VH=h;ctx.imageSmoothingEnabled=false;}}
+function loop(t){
+ const dt=Math.min(50,t-lt)/1000;lt=t;
+ const wm=!(G.mode=='lesson'||MG);setRes(wm?250:320,wm?150:192);
+ const active=!ov()&&!dlg;
+ if(G.mode=='lesson'||G.mode=='end'&&MG){
+  if(G.mode=='lesson')drawScene(t);
+  if(MG){if(active){MG.idle=(held?0:(MG.idle||0))+dt;if(MG.idle>45){MG.idle=0;if(MG.timeout)MG.timeout();else finishMG(0);}}if(active&&MG)MG.update(dt);if(MG)MG.draw();}
+  drawToast();requestAnimationFrame(loop);return;
+ }
+ if(MG){if(active){MG.idle=(held?0:(MG.idle||0))+dt;if(MG.idle>45){MG.idle=0;if(MG.timeout)MG.timeout();else finishMG(0);}}if(active&&MG)MG.update(dt);if(MG)MG.draw();drawToast();requestAnimationFrame(loop);return;}
+ if(active&&(G.mode=='intro'||G.mode=='break')){
+  if(mv){const sp=6.5*dt,dx=P.x-rx,dy=P.y-ry,dist=Math.hypot(dx,dy);
+   if(dist<=sp){rx=P.x;ry=P.y;mv=false;onStep();}else{rx+=dx/dist*sp;ry+=dy/dist*sp;}}
+  if(!mv&&!dlg&&held&&!MG)tryStep(held);
+  if(war&&P.y>=24){warT+=dt;if(warT>1.3){warT=0;N.filter(o=>o.thrower).forEach(o=>{if(Math.abs(o.x-P.x)+Math.abs(o.y-P.y)<14&&Math.random()<.6){const sx=o.x*T+8,sy=o.y*T+4,tx=rx*T+8+(mv?(P.x-rx)*T*.6:0),ty=ry*T+4,d=Math.hypot(tx-sx,ty-sy)||1;snowballs.push({x:sx,y:sy,vx:(tx-sx)/d*75,vy:(ty-sy)/d*75,life:3});o.dir=Math.abs(tx-sx)>Math.abs(ty-sy)?(tx>sx?'right':'left'):(ty>sy?'down':'up');}});}}
+  N.forEach(o=>{if(!o.wander){o.vx=o.x;o.vy=o.y;return;}o.wt-=dt;if(o.wt<=0){o.wt=1.5+Math.random()*3.5;const d=['up','down','left','right'][rnd(0,3)],[ddx,ddy]=DX[d],nx=o.x+ddx,ny=o.y+ddy;if(Math.abs(nx-o.hx)<=2&&Math.abs(ny-o.hy)<=2&&M[ny]&&M[ny][nx]=='.'&&!blocked(nx,ny)&&!(nx==P.x&&ny==P.y)&&zone(nx,ny)==zone(o.hx,o.hy)&&!(G.vikaFollow&&o.id=='vika')){o.x=nx;o.y=ny;o.dir=d;}}const k=Math.min(1,dt*6);o.vx+=(o.x-o.vx)*k;o.vy+=(o.y-o.vy)*k;});
+  invul=Math.max(0,invul-dt);
+  snowballs.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+   if(invul<=0&&Math.abs(b.x-(rx*T+8))<6&&Math.abs(b.y-(ry*T+4))<7){b.life=0;invul=1.6;hits++;shame();toast={t:'💥 Снежок в лицо! Позор +1',until:performance.now()+1500};if(hits>=3)ach('snow');}
+   if(b.x<0||b.y<0||b.x>W*T||b.y>H*T||SOLID.includes((M[Math.floor(b.y/T)]||[])[Math.floor(b.x/T)]||'.'))b.life=0;});
+  snowballs=snowballs.filter(b=>b.life>0);
+ }
+ const [tx,ty]=camTarget();if(cam.x<-100){cam.x=tx;cam.y=ty;}cam.x+=(tx-cam.x)*Math.min(1,dt*8);cam.y+=(ty-cam.y)*Math.min(1,dt*8);
+ const cx=Math.round(cam.x),cy=Math.round(cam.y);
+ ctx.drawImage(world,cx,cy,VW,VH,0,0,VW,VH);
+ const wx=v=>v-cx,wy=v=>v-cy;
+ PUD.forEach(p=>{if(!p.done){rect('#6aa8e8',wx(p.x*T+2),wy(p.y*T+5),12,7);rect('#9ad0ff',wx(p.x*T+4),wy(p.y*T+6),5,2);}});
+ STK.forEach(([sx,sy],i)=>{if(G.stk.has(i))return;const bx=wx(sx*T)+8,by=wy(sy*T)+8+Math.round(Math.sin(t/260+i)*1.5),tw=Math.floor(t/200+i)%2;rect('#14141f',bx-4,by-4,9,9);rect('#ffd84d',bx-3,by-3,7,7);rect('#fff2a0',bx-2,by-2,3,2);rect('#e8883a',bx-1,by+1,3,2);if(tw){rect('#fff',bx+5,by-5,1,3);rect('#fff',bx+4,by-4,3,1);}});
+ if(!G.glove){rect('#111',wx(14*T+4),wy(28*T+6),8,6);rect('#333',wx(14*T+5),wy(28*T+3),2,4);rect('#333',wx(14*T+8),wy(28*T+3),2,4);}
+ if(!G.alarm){const ax=wx(41*T),ay=wy(1*T);rect('#a8323e',ax+4,ay+5,8,8);rect('#fff',ax+5,ay+6,6,6);rect('#222',ax+8,ay+7,1,3);rect('#ffd84d',ax+3,ay+3,3,2);rect('#ffd84d',ax+10,ay+3,3,2);}
+ const ents=N.map(o=>({y:o.vy*T,f:()=>{
+  const wf=Math.abs(o.vx-o.x)+Math.abs(o.vy-o.y)>.08?(Math.floor(t/140)%2?1:2):0;
+  if(o.cat)drawCat(wx(o.vx*T),wy(o.vy*T),o,wf,t);else person(wx(o.vx*T),wy(o.vy*T),o,o.dir,wf,t);
+  if(o.ph&&Math.floor(t/700)%2){const bx=wx(o.vx*T)+2,by=wy(o.vy*T)-28;rect('#fff',bx,by,14,8);rect('#222',bx+2,by+2,10,1);rect('#222',bx+2,by+4,6,1);rect('#fff',bx+3,by+8,2,2);}
+ }}));
+ fp.forEach(f=>{rect('rgba(110,130,170,.45)',wx(f[0])-3,wy(f[1]),2,3);rect('rgba(110,130,170,.45)',wx(f[0])+1,wy(f[1])-1,2,3);});
+ const fr=mv?(Math.floor((rx+ry)*3)%2?1:2):0;
+ ents.push({y:ry*T,f:()=>{if(invul>0&&Math.floor(t/90)%2)return;person(wx(rx*T),wy(ry*T),DANYA,P.dir,fr,t);}});
+ ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+ snowballs.forEach(b=>{rect('#e0e8f0',wx(b.x)-2,wy(b.y)-2,5,5);rect('#fff',wx(b.x)-1,wy(b.y)-2,3,3);});
+const pm=!dlg&&!mv&&(G.mode=='intro'||G.mode=='break');
+ if(pm){const [pdx,pdy]=DX[P.dir],qx=P.x+pdx,qy=P.y+pdy,nn=npcAt(qx,qy),sh=nn||OBJ.some(q=>q.x==qx&&q.y==qy)||(G.mode=='break'&&TILEBG[(M[qy]||[])[qx]]);
+  if(sh){const bx=wx(qx*T)+8,by=wy(qy*T)-(nn?30:4)-Math.abs(Math.sin(t/220))*2;rect('#fff',bx-6,by-10,12,12);rect('#a8323e',bx-5,by-9,10,10);txt('A',bx,by-1,'#fff',8);}}
+ const near=!dlg&&N.find(q=>Math.abs(q.x-P.x)+Math.abs(q.y-P.y)==1);
+ if(near){ctx.font='8px monospace';ctx.textAlign='center';const w=ctx.measureText(near.n).width+8;const nx=Math.max(w/2,Math.min(VW-w/2,wx(near.x*T)+8));const ny=wy(near.y*T)-30;rect('#000c',nx-w/2,ny-8,w,11);ctx.fillStyle='#ffd84d';ctx.fillText(near.n,nx,ny);}
+ if(ry>=22){ctx.fillStyle='rgba(255,255,255,.85)';flakes.forEach(f=>{f.y+=f.s*40*dt;f.x+=Math.sin(t/900+f.r*9)*8*dt;if(f.y>VH){f.y=-2;f.x=Math.random()*VW;}ctx.fillRect(Math.round(f.x),Math.round(f.y),f.r>.7?2:1,f.r>.7?2:1);});ctx.fillStyle='rgba(120,160,220,.10)';ctx.fillRect(0,0,VW,VH);}
+ {const TN=['rgba(140,180,255,.10)','rgba(170,200,255,.06)','rgba(210,225,255,.03)','rgba(255,255,255,0)','rgba(255,235,170,.05)','rgba(255,205,125,.09)','rgba(255,165,95,.13)'];ctx.fillStyle=TN[G.mode=='break'?clamp(G.brk,0,6):0];ctx.fillRect(0,0,VW,VH);}
+ const g=ctx.createRadialGradient(VW/2,VH/2,VH*.45,VW/2,VH/2,VW*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,20,.35)');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+ drawToast();
+ requestAnimationFrame(loop);
+}
+function drawToast(){if(fadeA>0){ctx.globalAlpha=Math.min(1,fadeA);rect('#000',0,0,VW,VH);ctx.globalAlpha=1;fadeA=Math.max(0,fadeA-.035);}
+ if(toast){if(performance.now()>toast.until)toast=null;else{ctx.font='9px monospace';ctx.textAlign='center';const w=ctx.measureText(toast.t).width+12;rect('#000d',VW/2-w/2,20,w,15);rect('#ffd84d',VW/2-w/2,20,w,1);ctx.fillStyle='#fff';ctx.fillText(toast.t,VW/2,31);}}}
+
+$('start').addEventListener('pointerdown',e=>{
+ e.preventDefault();$('title').style.display='none';reset();fadeA=1;beep(660,.1);startMusic();
+ dialog([['Даня','Мама, почему будильник не прозвенел?! Первый урок вот-вот начнётся!'],['Даня','У меня нет ни ручки, ни тетради, ни учебника, ни дневника. Но сначала добраться до двери. А там кто-то лепит снежки...'],['Даня','Кнопка ? даёт подсказку.']]);
+});
+$('again').addEventListener('pointerdown',e=>{
+ e.preventDefault();$('end').style.display='none';reset();
+ dialog([['Даня','Новый день. Семь уроков. Всё забыто. Опять!']]);
+});
+
+// ================= МЕНЮ, МУЗЫКА =================
+const MELA=[523,0,659,523,784,0,659,0,587,0,698,587,880,0,698,0,523,0,659,523,784,659,523,0,587,659,698,659,587,0,523,0],MELB=[330,0,392,0,440,392,0,330,294,0,330,0,392,330,0,294,262,0,294,0,330,294,0,262,294,0,330,392,330,0,294,0],BAS=[131,175,131,196,131,175,196,131];
+let musI=0,musT=null;
+function mnote(f,d,ty,v){try{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;const t=AC.currentTime;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}}
+function musTick(){const calm=!!MG||G.mode=='lesson',fast=G.mode=='after'||G.mode=='end',d=calm?300:fast?150:190;
+ if(MUTE||document.hidden||!AC||AC.state!='running')return d;
+ const i=musI++,m=(calm?MELB:MELA)[i%32];if(m)mnote(m,calm?.24:.16,'triangle',calm?.045:.05);
+ if(!calm){const r=BAS[(i>>2)%8],k=[1,1.25,1.5,1.25][i%4];mnote(r*2*k,.09,'square',.012);if(i%2==0)mnote(r,.18,'square',.02);}else if(i%4==0)mnote(BAS[(i>>2)%8],.6,'square',.02);
+ return d;}
+function musLoop(){let d=190;try{d=musTick();}catch(e){}musT=setTimeout(musLoop,d);}
+function startMusic(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();}catch(e){}if(!musT)musT=setTimeout(musLoop,200);}
+function setMute(m){MUTE=m;try{localStorage.setItem('danya_mute',m?'1':'0');}catch(e){}$('mutb').textContent=m?'🔇':'🔊';$('mmus').textContent=m?'МУЗЫКА: ВЫКЛ':'МУЗЫКА: ВКЛ';if(!m)startMusic();}
+function openMenu(){if($('title').style.display!=='none'||$('end').style.display==='flex')return;
+ $('mst').textContent='Позор: '+G.shame+' · ⭐ '+G.stk.size+'/10 · Чаты: '+G.nchat+' · 🏆 '+unlocked.size+'/'+Object.keys(ACH).length;
+ $('mach').innerHTML=Object.keys(ACH).map(k=>unlocked.has(k)?'<div>🏆 '+ACH[k]+'</div>':'<div class="lk">🔒 '+ACH[k]+'</div>').join('');
+ $('menu').style.display='flex';held=null;}
+const closeMenu=()=>{$('menu').style.display='none';};
+$('menub').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if($('menu').style.display==='flex')closeMenu();else openMenu();});
+$('mutb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setMute(!MUTE);});
+$('mmus').addEventListener('pointerdown',e=>{e.preventDefault();setMute(!MUTE);});
+$('mres').addEventListener('pointerdown',e=>{e.preventDefault();closeMenu();});
+$('mrst').addEventListener('pointerdown',e=>{e.preventDefault();closeMenu();closeD();held=null;reset();fadeA=1;dialog([['Даня','Новый день. Семь уроков. Всё забыто. Опять!']]);});
+addEventListener('keydown',e=>{if(e.key=='Escape'||e.key=='p'){if($('menu').style.display==='flex')closeMenu();else openMenu();}});
+document.addEventListener('visibilitychange',()=>{held=null;});
+setMute(MUTE);
+function showBest(){try{const b=+localStorage.getItem('danya_best');if(b||localStorage.getItem('danya_best')==='0')$('best').textContent='Лучший день: позор '+b;}catch(e){}}
+showBest();
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
